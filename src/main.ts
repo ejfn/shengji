@@ -1,0 +1,206 @@
+import "./styles/main.css";
+import "./styles/table.css";
+import "./styles/animations.css";
+import { GameController } from "./app/gameController";
+import { changeLanguageCustom, getCurrentLanguage, initI18n, t } from "./locales";
+import { renderStartScreen } from "./ui/startScreen";
+import { declarationFromIndex, renderGameScreen } from "./ui/table";
+import {
+  renderLLMSettings,
+  renderMenu,
+  saveLLMSettingsFromForm,
+} from "./ui/menu";
+import { Card } from "./types";
+
+const controller = new GameController();
+let menuOpen = false;
+let llmOpen = false;
+let confirmNewGame = false;
+
+async function boot(): Promise<void> {
+  await initI18n();
+  await controller.refreshSaveFlag();
+  controller.subscribe(render);
+  render();
+  bindGlobalEvents();
+}
+
+function render(): void {
+  const root = document.getElementById("app");
+  if (!root) return;
+  const view = controller.getViewState();
+  const handScroll = root.querySelector(".human-hand")?.scrollLeft ?? 0;
+
+  if (view.screen === "start") {
+    root.innerHTML = `${renderStartScreen(view.hasSavedGame)}${
+      view.alert
+        ? `<div class="alert-banner"><span>${view.alert}</span><button type="button" data-action="dismiss-alert">✕</button></div>`
+        : ""
+    }`;
+  } else {
+    root.innerHTML = `${renderGameScreen(view, menuOpen)}${renderMenu(menuOpen)}${renderLLMSettings(llmOpen)}${
+      confirmNewGame ? renderNewGameConfirm() : ""
+    }`;
+    const hand = root.querySelector(".human-hand");
+    if (hand) hand.scrollLeft = handScroll;
+  }
+}
+
+function renderNewGameConfirm(): string {
+  return `<div class="overlay">
+    <div class="modal">
+      <h2>${t("newGame.title", { ns: "modals" })}</h2>
+      <p>${t("newGame.message", { ns: "modals" })}</p>
+      <p class="muted">${t("newGame.submessage", { ns: "modals" })}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-action="cancel-new-game">${t("newGame.cancel", { ns: "modals" })}</button>
+        <button type="button" class="btn primary" data-action="confirm-new-game">${t("newGame.confirm", { ns: "modals" })}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindGlobalEvents(): void {
+  document.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    const actionEl = target.closest<HTMLElement>("[data-action]");
+    const cardEl = target.closest<HTMLElement>("[data-card-id]");
+
+    if (cardEl && controller.gameState) {
+      const card = findCard(cardEl.dataset.cardId || "");
+      if (card) controller.handleCardSelect(card);
+      return;
+    }
+
+    const action = actionEl?.dataset.action;
+    if (!action) return;
+    event.preventDefault();
+    void handleAction(action, actionEl);
+  });
+
+  document.addEventListener("change", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.dataset.action === "set-language") {
+      const value = (target as HTMLSelectElement).value;
+      if (value === "en" || value === "zh") {
+        void changeLanguageCustom(value).then(() => render());
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      menuOpen = false;
+      llmOpen = false;
+      confirmNewGame = false;
+      render();
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      const view = controller.getViewState();
+      if (view.screen === "game" && view.selectedCards.length > 0) {
+        event.preventDefault();
+        if (view.gameState?.gamePhase === "kittySwap") controller.handleKittySwap();
+        else controller.handlePlay();
+      }
+    }
+  });
+}
+
+async function handleAction(action: string, el: HTMLElement | null): Promise<void> {
+  switch (action) {
+    case "new-game":
+      if (controller.screen === "game") {
+        confirmNewGame = true;
+        menuOpen = false;
+        render();
+      } else {
+        await controller.startNewGame();
+      }
+      break;
+    case "confirm-new-game":
+      confirmNewGame = false;
+      await controller.startNewGame();
+      break;
+    case "cancel-new-game":
+      confirmNewGame = false;
+      render();
+      break;
+    case "load-game":
+      await controller.loadSavedGame();
+      break;
+    case "toggle-language":
+      await changeLanguageCustom(getCurrentLanguage() === "en" ? "zh" : "en");
+      render();
+      break;
+    case "open-menu":
+      menuOpen = true;
+      render();
+      break;
+    case "close-menu":
+      menuOpen = false;
+      render();
+      break;
+    case "open-llm":
+      llmOpen = true;
+      menuOpen = false;
+      render();
+      break;
+    case "close-llm":
+      llmOpen = false;
+      render();
+      break;
+    case "save-llm": {
+      const status = document.getElementById("llm-status");
+      if (status) status.textContent = "…";
+      const message = await saveLLMSettingsFromForm();
+      if (status) status.textContent = message;
+      if (message.startsWith("✓") || message.toLowerCase().includes("ready") || message.includes("已")) {
+        llmOpen = false;
+        render();
+      }
+      break;
+    }
+    case "save-game":
+      await controller.saveCurrentGame();
+      menuOpen = false;
+      break;
+    case "go-home":
+      menuOpen = false;
+      await controller.goHome();
+      break;
+    case "play-cards":
+      controller.handlePlay();
+      break;
+    case "kitty-swap":
+      controller.handleKittySwap();
+      break;
+    case "pause-dealing":
+      controller.handlePauseDealing();
+      break;
+    case "continue-dealing":
+      controller.handleContinueDealing();
+      break;
+    case "declare": {
+      const index = Number(el?.dataset.index ?? "-1");
+      if (controller.gameState) {
+        const declaration = declarationFromIndex(controller.gameState, index);
+        if (declaration) controller.handleHumanDeclaration(declaration);
+      }
+      break;
+    }
+    case "next-round":
+      controller.handleNextRound();
+      break;
+    case "dismiss-alert":
+      controller.dismissAlert();
+      break;
+  }
+}
+
+function findCard(id: string): Card | undefined {
+  const human = controller.gameState?.players.find((player) => player.isHuman);
+  return human?.hand.find((card) => card.id === id);
+}
+
+void boot();

@@ -1,0 +1,508 @@
+import { isLLMEnabled } from "../ai/llm/llmConfig";
+import {
+  getDealingProgress,
+  getPlayerDeclarationOptions,
+  isDealingComplete,
+} from "../game/dealingAndDeclaration";
+import { validatePlay } from "../game/playProcessing";
+import { t, tNs } from "../locales";
+import {
+  DeclarationOpportunity,
+  DeclarationType,
+  GamePhase,
+  GameState,
+  JokerType,
+  PlayerId,
+  Rank,
+  RoundResult,
+  Suit,
+  TeamId,
+} from "../types";
+import { sortCards } from "../utils/cardSorting";
+import { getSuitSymbol } from "../utils/suitHelpers";
+import {
+  getPlayerDisplayName,
+  getTeamDisplayName,
+} from "../utils/translationHelpers";
+import type { AppViewState } from "../app/gameController";
+import { renderCard, renderCardBack, renderCardRow } from "./cards";
+
+export function renderGameScreen(
+  view: AppViewState,
+  menuOpen: boolean,
+): string {
+  const gameState = view.gameState;
+  if (!gameState) {
+    return `<div class="loading">${t("loading")}</div>`;
+  }
+
+  const tGame = tNs("game");
+  const tCommon = tNs("common");
+  const human = gameState.players.find((p) => p.isHuman)!;
+  const humanIndex = gameState.players.findIndex((p) => p.isHuman);
+  const isHumanTurn = gameState.currentPlayerIndex === humanIndex;
+  const canInteract =
+    (gameState.gamePhase === GamePhase.Playing ||
+      gameState.gamePhase === GamePhase.KittySwap) &&
+    isHumanTurn &&
+    !view.isProcessingPlay;
+  const isValidPlay =
+    view.selectedCards.length > 0 && validatePlay(gameState, view.selectedCards);
+
+  return `<div class="game-shell">
+    <header class="top-bar">
+      <button type="button" class="icon-btn menu-btn" data-action="open-menu" aria-label="${t("menu.title")}">☰</button>
+      <h1>${t("appTitle")}</h1>
+      <span class="llm-pill ${isLLMEnabled() ? "on" : ""}">${
+        isLLMEnabled() ? "LLM" : "AI"
+      }</span>
+    </header>
+    ${renderStatus(gameState)}
+    <section class="table">
+      ${
+        gameState.gamePhase === GamePhase.Dealing
+          ? renderDealingPanel(gameState, view)
+          : ""
+      }
+      ${renderTrickResult(view, gameState)}
+      ${renderSeat(gameState, PlayerId.Bot2, "top", view)}
+      <div class="middle-row">
+        ${renderSeat(gameState, PlayerId.Bot3, "left", view)}
+        ${renderPlayArea(gameState, view)}
+        ${renderSeat(gameState, PlayerId.Bot1, "right", view)}
+      </div>
+      ${renderHuman(gameState, human, view, canInteract, isValidPlay)}
+    </section>
+    ${
+      view.showRoundComplete && view.roundResult
+        ? renderRoundModal(gameState, view.roundResult, human.team)
+        : ""
+    }
+    ${view.alert ? `<div class="alert-banner"><span>${escapeHtml(view.alert)}</span><button type="button" data-action="dismiss-alert">✕</button></div>` : ""}
+    ${menuOpen ? "" : ""}
+  </div>`;
+}
+
+function renderStatus(gameState: GameState): string {
+  const tGame = tNs("game");
+  const tCommon = tNs("common");
+  const trumpSuit = gameState.trumpInfo.trumpSuit;
+  const trumpLabel =
+    trumpSuit && trumpSuit !== Suit.None
+      ? `${gameState.trumpInfo.trumpRank}${getSuitSymbol(trumpSuit)}`
+      : trumpSuit === Suit.None
+        ? `${gameState.trumpInfo.trumpRank} 🤡`
+        : `${gameState.trumpInfo.trumpRank}`;
+
+  return `<section class="status-bar">
+    <div class="status-row">
+      <div class="round-info">
+        <span class="round-text">${tCommon("round", { number: gameState.roundNumber })}</span>
+        <span class="phase-pill">${tGame(`phases.${gameState.gamePhase}`)}</span>
+      </div>
+      <div class="trump-chip">
+        <span class="trump-label">${tCommon("trump")}</span>
+        <strong>${trumpLabel}</strong>
+      </div>
+    </div>
+    <div class="teams">
+      ${gameState.teams
+        .map((team) => {
+          const attacking = !team.isDefending;
+          return `<article class="team-card ${team.isDefending ? "defending" : "attacking"}">
+            <div class="team-head">
+              <strong class="team-name">${getTeamDisplayName(tCommon, team.id)}</strong>
+              <span class="badge">${
+                team.isDefending ? tGame("status.defending") : tGame("status.attacking")
+              }</span>
+            </div>
+            <div class="team-stats">
+              <span class="stat-item">
+                <span class="stat-label">${tGame("status.rank")}</span>
+                <span class="stat-value">${team.currentRank}</span>
+              </span>
+              ${
+                attacking
+                  ? `<span class="stat-item">
+                      <span class="stat-label">${tGame("status.points")}</span>
+                      <span class="stat-value points-value ${team.points >= 80 ? "winning" : ""}">${team.points}/80</span>
+                    </span>`
+                  : ""
+              }
+            </div>
+            ${
+              attacking
+                ? `<div class="points-bar"><span style="width:${Math.min(100, (team.points / 80) * 100)}%"></span></div>`
+                : ""
+            }
+          </article>`;
+        })
+        .join("")}
+    </div>
+  </section>`;
+}
+
+function renderSeat(
+  gameState: GameState,
+  playerId: PlayerId,
+  position: "top" | "left" | "right",
+  view: AppViewState,
+): string {
+  const player = gameState.players.find((p) => p.id === playerId)!;
+  const team = gameState.teams.find((item) => item.id === player.team)!;
+  const index = gameState.players.findIndex((p) => p.id === playerId);
+  const thinking =
+    view.waitingForAI &&
+    view.waitingPlayerId === playerId &&
+    !view.showTrickResult;
+  const count = Math.min(10, player.hand.length);
+  const backs = Array.from({ length: count }, (_, index) =>
+    renderCardBack(true, index),
+  ).join("");
+  return `<div class="seat ${position}">
+    <div class="player-label ${team.isDefending ? "team-a" : "team-b"} ${
+      gameState.currentPlayerIndex === index ? "active" : ""
+    }">
+      ${gameState.roundStartingPlayerIndex === index ? "👑 " : ""}${getPlayerDisplayName(tNs("common"), player)}
+      ${thinking ? `<span class="thinking ${isLLMEnabled() ? "llm" : ""}">•••</span>` : ""}
+    </div>
+    <div class="bot-hand ${position}">${backs}</div>
+  </div>`;
+}
+
+function renderPlayArea(gameState: GameState, view: AppViewState): string {
+  const tGame = tNs("game");
+  const trick = view.lastCompletedTrick || gameState.currentTrick;
+  const winnerId =
+    view.lastCompletedTrick?.winningPlayerId ||
+    gameState.currentTrick?.winningPlayerId;
+  const plays = trick?.plays ?? [];
+  const bySeat = (playerId: PlayerId) =>
+    plays.find((play) => play.playerId === playerId)?.cards ?? [];
+
+  const pile = (playerId: PlayerId, position: string) => {
+    const cards = bySeat(playerId);
+    if (cards.length === 0) return `<div class="played ${position}"></div>`;
+    return `<div class="played ${position} ${
+      playerId === winnerId ? "winning" : ""
+    }">${renderCardRow(cards, {
+      trumpInfo: gameState.trumpInfo,
+      compact: true,
+    })}</div>`;
+  };
+
+  const empty =
+    bySeat(PlayerId.Bot2).length +
+      bySeat(PlayerId.Bot3).length +
+      bySeat(PlayerId.Bot1).length +
+      bySeat(PlayerId.Human).length ===
+    0;
+
+  return `<div class="play-area">
+    ${pile(PlayerId.Bot2, "top")}
+    <div class="play-mid">
+      ${pile(PlayerId.Bot3, "left")}
+      <div class="play-center"></div>
+      ${pile(PlayerId.Bot1, "right")}
+    </div>
+    ${pile(PlayerId.Human, "bottom")}
+    ${empty ? `<div class="play-empty">${tGame("actions.waitingForFirstPlay")}</div>` : ""}
+  </div>`;
+}
+
+function renderHuman(
+  gameState: GameState,
+  human: GameState["players"][number],
+  view: AppViewState,
+  canInteract: boolean,
+  isValidPlay: boolean,
+): string {
+  const tCommon = tNs("common");
+  const tGame = tNs("game");
+  const team = gameState.teams.find((item) => item.id === human.team)!;
+  const selected = new Set(view.selectedCards.map((card) => card.id));
+  const hand = sortCards(human.hand, gameState.trumpInfo);
+  const humanIndex = gameState.players.findIndex((p) => p.isHuman);
+  const canSelect =
+    canInteract &&
+    ((!view.showTrickResult && !view.lastCompletedTrick) ||
+      gameState.gamePhase === GamePhase.KittySwap);
+
+  let action = "";
+  if (canInteract && view.selectedCards.length > 0) {
+    if (gameState.gamePhase === GamePhase.KittySwap) {
+      const ready = view.kittyInteracted && view.selectedCards.length === 8;
+      const label = !view.kittyInteracted
+        ? tGame("actions.selectCardsToSwap")
+        : view.selectedCards.length === 8
+          ? tGame("actions.swapKittyCards")
+          : tCommon("buttons.selectMore", {
+              count: 8 - view.selectedCards.length,
+            });
+      action = `<button type="button" class="btn play kitty" data-action="kitty-swap" ${
+        ready ? "" : "disabled"
+      }>${label}</button>`;
+    } else {
+      action = `<button type="button" class="btn play" data-action="play-cards" ${
+        isValidPlay ? "" : "disabled"
+      }>${tCommon("buttons.playCards", { count: view.selectedCards.length })}</button>`;
+    }
+  }
+
+  return `<div class="seat bottom">
+    <div class="player-label ${team.isDefending ? "team-a" : "team-b"} ${
+      gameState.currentPlayerIndex === humanIndex ? "active" : ""
+    }">
+      ${gameState.roundStartingPlayerIndex === humanIndex ? "👑 " : ""}${getPlayerDisplayName(tCommon, human)}
+    </div>
+    <div class="human-hand">
+      ${hand
+        .map((card) =>
+          renderCard(card, {
+            selected: selected.has(card.id),
+            trumpInfo: gameState.trumpInfo,
+            playable: canSelect,
+          }),
+        )
+        .join("")}
+    </div>
+    <div class="play-actions">${action}</div>
+  </div>`;
+}
+
+function renderTrickResult(view: AppViewState, gameState: GameState): string {
+  if (!view.showTrickResult || !view.lastTrickWinnerId) return "";
+  const tGame = tNs("game");
+  const winner = gameState.players.find((p) => p.id === view.lastTrickWinnerId);
+  if (!winner) return "";
+  const team = gameState.teams.find((item) => item.id === winner.team);
+  const name = getPlayerDisplayName(tNs("common"), winner);
+  const title =
+    winner.id === PlayerId.Human
+      ? tGame("tricks.youWin", { playerName: name })
+      : tGame("tricks.playerWins", { playerName: name });
+  const points =
+    view.lastTrickPoints > 0 && team && !team.isDefending
+      ? `<div>${tGame("tricks.pointsAwarded", { points: view.lastTrickPoints })}</div>`
+      : "";
+  return `<div class="trick-result"><strong>${title}</strong>${points}</div>`;
+}
+
+function renderDealingPanel(gameState: GameState, view: AppViewState): string {
+  const tGame = tNs("game");
+  const tTrump = tNs("trumpDeclaration");
+  const progress = getDealingProgress(gameState);
+  const complete = isDealingComplete(gameState);
+  const expanded = complete || view.shouldShowOpportunities || view.dealingPaused;
+  const options = getPlayerDeclarationOptions(gameState, PlayerId.Human);
+  const current = gameState.trumpDeclarationState?.currentDeclaration;
+  const pct = progress.total ? (progress.current / progress.total) * 100 : 0;
+
+  return `<section class="dealing-panel ${expanded ? "expanded" : ""}"${
+    expanded ? "" : ` data-action="pause-dealing"`
+  }>
+    <div class="deal-progress"><span style="width:${pct}%"></span></div>
+    <p>${tGame("actions.dealingProgress", {
+      current: progress.current,
+      total: progress.total,
+    })}</p>
+    ${
+      !expanded && gameState.dealingState
+        ? `<p>➤ ${getPlayerDisplayName(
+            tNs("common"),
+            gameState.players[gameState.dealingState.currentDealingPlayerIndex],
+          )}</p>`
+        : ""
+    }
+    ${
+      current && !expanded
+        ? `<p>${tTrump("messages.currentDeclaration", {
+            playerName: getPlayerDisplayName(
+              tNs("common"),
+              current.playerId,
+              gameState.players,
+            ),
+            declaration: declarationLabel(current.type, current.suit),
+          })}</p>`
+        : ""
+    }
+    ${!expanded && !complete ? `<p class="muted">${tGame("actions.tapToPause")}</p>` : ""}
+    ${
+      expanded
+        ? `<div class="deal-expand">
+            <h3>${
+              complete
+                ? options.length
+                  ? tTrump("actions.finalDeclaration")
+                  : tTrump("actions.finalDeclarationInfo")
+                : tTrump("actions.trumpDeclaration")
+            }</h3>
+            <p>${
+              current
+                ? tTrump("messages.trumpDeclarationLabel", {
+                    declaration: declarationLabel(current.type, current.suit),
+                    playerName: getPlayerDisplayName(
+                      tNs("common"),
+                      current.playerId,
+                      gameState.players,
+                    ),
+                  })
+                : tTrump("messages.noDeclarations")
+            }</p>
+            <div class="declare-options">
+              ${
+                options.length
+                  ? options
+                      .map(
+                        (option, index) =>
+                          `<button type="button" class="declare-btn" data-action="declare" data-index="${index}">
+                            <strong>${declarationLabel(option.type, option.suit)}</strong>
+                            <span>${declarationDescription(option.type)}</span>
+                          </button>`,
+                      )
+                      .join("")
+                  : `<div class="no-options">
+                      <p>${tTrump("messages.noValidDeclarations")}</p>
+                      <p class="hint">${
+                        complete
+                          ? tTrump("messages.playWillBegin")
+                          : tTrump("messages.needMatchingCards")
+                      }</p>
+                    </div>`
+              }
+            </div>
+            <button type="button" class="continue-btn" data-action="continue-dealing">${
+              complete ? tTrump("messages.startPlaying") : tTrump("messages.continue")
+            }</button>
+          </div>`
+        : ""
+    }
+  </section>`;
+}
+
+function renderRoundModal(
+  gameState: GameState,
+  roundResult: RoundResult,
+  humanTeamId: TeamId,
+): string {
+  const tModals = tNs("modals");
+  const kitty = sortCards(gameState.kittyCards, gameState.trumpInfo);
+  const gameOver = roundResult.gameOver;
+  const humanWon = roundResult.gameWinner === humanTeamId;
+  const title = gameOver
+    ? humanWon
+      ? tModals("gameOver.win.title")
+      : tModals("gameOver.loss.title")
+    : tModals("roundComplete.title");
+  return `<div class="overlay">
+    <div class="modal round-modal">
+      <h2>${title}</h2>
+      <p>${escapeHtml(roundMessage(roundResult))}</p>
+      <div class="kitty-row">${renderCardRow(kitty, {
+        trumpInfo: gameState.trumpInfo,
+        compact: true,
+      })}</div>
+      ${
+        roundResult.kittyBonus
+          ? `<p>${tModals("roundResult.kittyBonus", roundResult.kittyBonus)}</p>`
+          : ""
+      }
+      <button type="button" class="btn primary" data-action="${
+        gameOver ? "new-game" : "next-round"
+      }">${
+        gameOver ? tModals("gameOver.win.newGame") : tModals("roundComplete.nextRound")
+      }</button>
+    </div>
+  </div>`;
+}
+
+function roundMessage(roundResult: RoundResult): string {
+  const tModals = tNs("modals");
+  const tCommon = tNs("common");
+  const teamName = getTeamDisplayName(tCommon, roundResult.winningTeam);
+  const rankText = roundResult.rankAdvancement === 1 ? "rank" : "ranks";
+  const newRank = roundResult.rankChanges[roundResult.winningTeam];
+  if (roundResult.attackingTeamWon) {
+    if (roundResult.rankAdvancement === 0) {
+      return tModals("roundResult.attackingWonDefend", {
+        teamName,
+        points: roundResult.finalPoints,
+        rank: newRank,
+      });
+    }
+    if (newRank === Rank.Ace) {
+      return tModals("roundResult.attackingWonAce", {
+        teamName,
+        points: roundResult.finalPoints,
+      });
+    }
+    return tModals("roundResult.attackingWonAdvance", {
+      teamName,
+      points: roundResult.finalPoints,
+      advancement: roundResult.rankAdvancement,
+      rankText,
+      rank: newRank,
+    });
+  }
+  const otherTeamId = roundResult.winningTeam === TeamId.A ? TeamId.B : TeamId.A;
+  const otherTeamName = getTeamDisplayName(tCommon, otherTeamId);
+  const pointMessage =
+    roundResult.finalPoints === 0
+      ? tModals("roundResult.heldToPoints", { points: 0, otherTeamName })
+      : tModals("roundResult.defendedWithPoints", {
+          points: roundResult.finalPoints,
+          otherTeamName,
+        });
+  if (roundResult.gameOver) {
+    return tModals("roundResult.defendingWonGame", { teamName, pointMessage });
+  }
+  if (newRank === Rank.Ace) {
+    return tModals("roundResult.defendingWonAce", { teamName, pointMessage });
+  }
+  return tModals("roundResult.defendingWonAdvance", {
+    teamName,
+    pointMessage,
+    advancement: roundResult.rankAdvancement,
+    rankText,
+    rank: newRank,
+  });
+}
+
+function declarationDescription(type: DeclarationType): string {
+  const tTrump = tNs("trumpDeclaration");
+  if (type === DeclarationType.Single) return tTrump("declarations.single");
+  if (type === DeclarationType.Pair) return tTrump("declarations.pair");
+  if (type === DeclarationType.SmallJokerPair) {
+    return tTrump("declarations.smallJokers");
+  }
+  if (type === DeclarationType.BigJokerPair) {
+    return tTrump("declarations.bigJokers");
+  }
+  return "";
+}
+
+function declarationLabel(type: DeclarationType, suit: Suit): string {
+  const joker =
+    type === DeclarationType.BigJokerPair
+      ? JokerType.Big
+      : type === DeclarationType.SmallJokerPair
+        ? JokerType.Small
+        : undefined;
+  const symbol = getSuitSymbol(suit, joker);
+  if (type === DeclarationType.Single) return symbol;
+  return `${symbol}${symbol}`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+export function declarationFromIndex(
+  gameState: GameState,
+  index: number,
+): DeclarationOpportunity | undefined {
+  return getPlayerDeclarationOptions(gameState, PlayerId.Human)[index];
+}

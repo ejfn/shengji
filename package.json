@@ -1,0 +1,21 @@
+{
+  "name": "shengji",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web implementation of Tractor (Shengji/升级), hosted on GitHub Pages",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:simulation": "vitest run __tests__/simulation/gameSimulation.test.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

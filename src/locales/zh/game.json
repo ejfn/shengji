@@ -1,0 +1,33 @@
+{
+  "status": {
+    "attacking": "闲家",
+    "defending": "庄家",
+    "rank": "级别:",
+    "points": "分数:",
+    "pointsCount": "{{count}}分"
+  },
+  "phases": {
+    "dealing": "发牌中",
+    "declaring": "亮主中",
+    "kittySwap": "换底牌",
+    "playing": "出牌中",
+    "scoring": "计分中",
+    "roundEnd": "本轮结束",
+    "gameOver": "游戏结束"
+  },
+  "tricks": {
+    "youWin": "您获胜!",
+    "playerWins": "{{playerName}}获胜!",
+    "pointsAwarded": "+{{points}}分"
+  },
+  "actions": {
+    "selectCardsToSwap": "选择要交换的底牌",
+    "swapKittyCards": "交换底牌",
+    "dealingProgress": "发牌中... {{current}}/{{total}}",
+    "tapToPause": "点击暂停并亮主",
+    "waitingForFirstPlay": "等待第一手出牌..."
+  },
+  "llm": {
+    "autoDisabledWarning": "❌ 自定义模型 ({{model}}) 在连续 {{count}} 次失败后已被自动停用。已恢复为算法 AI。"
+  }
+}

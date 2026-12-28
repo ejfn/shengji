@@ -1,0 +1,78 @@
+{
+  "newGame": {
+    "title": "🃏 Start New Game",
+    "message": "Are you sure you want to start a new game?",
+    "submessage": "Both teams will reset to rank 2 and current progress will be lost.",
+    "confirm": "New Game",
+    "cancel": "Cancel"
+  },
+  "roundComplete": {
+    "title": "Round Complete!",
+    "nextRound": "NEXT ROUND ➤"
+  },
+  "roundResult": {
+    "attackingWonDefend": "{{teamName}} won with {{points}} points and will defend next round at rank {{rank}}!",
+    "attackingWonAdvance": "{{teamName}} won with {{points}} points and advanced {{advancement}} {{rankText}} to {{rank}}!",
+    "attackingWonAce": "{{teamName}} won with {{points}} points and reached Ace! They must now defend Ace to win the game!",
+    "defendingWonGame": "{{teamName}} {{pointMessage}} and win the game by successfully defending Ace!",
+    "defendingWonAdvance": "{{teamName}} {{pointMessage}} and advance {{advancement}} {{rankText}} to {{rank}}!",
+    "defendingWonAce": "{{teamName}} {{pointMessage}} and reached Ace! They must now defend Ace to win the game!",
+    "heldToPoints": "held {{otherTeamName}} to only {{points}} points",
+    "defendedWithPoints": "defended with {{otherTeamName}} getting {{points}} points",
+    "kittyBonus": "Kitty Bonus: {{kittyPoints}} x {{multiplier}}"
+  },
+  "gameOver": {
+    "win": {
+      "title": "Victory!",
+      "newGame": "NEW GAME"
+    },
+    "loss": {
+      "title": "Lost!",
+      "newGame": "NEW GAME"
+    }
+  },
+  "aiConfig": {
+    "title": "AI Player Settings",
+    "subtitle": "Changes take effect immediately, even mid-game",
+    "modes": {
+      "algorithmic": "Algorithmic",
+      "llm": "LLM AI"
+    },
+    "algorithmic": {
+      "title": "Pure Mathematics",
+      "description": "Fast, deterministic, rule-based AI. No API key required. Zero latency · fully offline.",
+      "instantTitle": "Instant Decisions",
+      "instantDesc": "0ms latency local calculation",
+      "freeTitle": "100% Free & Unlimited",
+      "freeDesc": "Zero API token costs or request limits",
+      "offlineTitle": "Fully Autonomous",
+      "offlineDesc": "Runs locally on your device without connection"
+    },
+    "llm": {
+      "apiKeyLabel": "OpenRouter API Key",
+      "apiKeyHint": "Get a free key at openrouter.ai",
+      "selectModelLabel": "Select Model",
+      "enterKeyError": "Please enter your OpenRouter API key first.",
+      "connectedMsg": "✓ Connected — {{modelName}} is ready!",
+      "connectionError": "✗ {{error}}",
+      "defaultModelName": "Default ({{modelName}})",
+      "defaultModelDesc": "Speed champion (~2-3s latency) with improved strategic reasoning and outstanding rules compliance.",
+      "customModelName": "Custom",
+      "customModelDesc": "Use any OpenRouter model by entering its model id (provider/model).",
+      "customModelPlaceholder": "Search or type a model ID…",
+      "customModelError": "Enter a valid OpenRouter model ID (format: provider/model)."
+    },
+    "buttons": {
+      "cancel": "Cancel",
+      "verifyAndSave": "Verify & Save",
+      "save": "Save"
+    }
+  },
+  "update": {
+    "title": "Update Available",
+    "message": "A new version of Tractor ({{version}}) is available to download.",
+    "snoozeLabel": "Don't remind me again for 7 days",
+    "later": "Later",
+    "update": "Update"
+  }
+}

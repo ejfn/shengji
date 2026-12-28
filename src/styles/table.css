@@ -1,0 +1,527 @@
+.game-shell {
+  min-height: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  background: var(--bg);
+  position: relative;
+}
+.top-bar {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: center;
+  background: var(--header);
+  color: white;
+  padding: 0.35rem 0.6rem;
+  flex: 0 0 auto;
+}
+.top-bar h1 { margin: 0; font-size: 1.05rem; text-align: center; }
+.llm-pill {
+  font-size: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+}
+.llm-pill.on { background: #6a1b9a; }
+
+.status-bar {
+  margin: 16px 10px 2px;
+  flex: 0 0 auto;
+}
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 36px;
+  padding: 2px 10px 10px;
+}
+.round-info, .trump-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.round-text, .trump-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0a7ea4;
+}
+.phase-pill, .trump-chip strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 65px;
+  height: 32px;
+  border-radius: 16px;
+  padding: 0 8px;
+  background: #e1f5fe;
+  color: #0a7ea4;
+  border: 1px solid #0a7ea4;
+  font-size: 13px;
+  font-weight: 700;
+}
+.teams {
+  display: flex;
+  justify-content: space-between;
+}
+.team-card {
+  flex: 1;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 0 5px;
+  border: 1.5px solid transparent;
+  box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+}
+.team-card.defending {
+  background: #e8f5e9;
+  border-color: #2e7d32;
+}
+.team-card.attacking {
+  background: #ffebee;
+  border-color: #c62828;
+}
+.team-head, .team-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.team-head { margin-bottom: 6px; }
+.team-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #212121;
+}
+.badge {
+  padding: 3px 8px;
+  border-radius: 12px;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+.team-card.defending .badge { background: #2e7d32; }
+.team-card.attacking .badge { background: #c62828; }
+.team-stats { margin-bottom: 6px; }
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stat-label { font-size: 12px; color: #424242; }
+.stat-value { font-size: 14px; font-weight: 700; color: #212121; }
+.points-value { font-size: 16px; }
+.points-value.winning { color: #2e7d32; }
+.points-bar {
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+.points-bar span { display: block; height: 100%; background: #e53935; }
+
+.table:has(.dealing-panel:not(.expanded)) {
+  padding-top: 92px;
+}
+.table {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 5px 10px 10px;
+  background: var(--felt);
+  border: 4px solid var(--felt-border);
+  border-radius: 16px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 10px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.seat.top {
+  width: 100%;
+  flex: 0 1 auto;
+  margin-top: 10px;
+  min-height: 118px;
+}
+.seat.bottom {
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: 208px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.middle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 160px;
+}
+.seat.left, .seat.right {
+  width: 100px;
+  height: 100%;
+}
+.player-label {
+  min-width: 75px;
+  height: 32px;
+  border-radius: 16px;
+  padding: 0 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  position: relative;
+  z-index: 8;
+}
+.seat.top .player-label,
+.seat.left .player-label,
+.seat.right .player-label {
+  margin-bottom: 25px;
+}
+.player-label.team-a {
+  background: rgba(46, 125, 50, 0.75);
+  border-color: #e8f5e9;
+}
+.player-label.team-b {
+  background: rgba(198, 40, 40, 0.75);
+  border-color: #ffebee;
+}
+.player-label.active { outline: 2px solid #ffe082; }
+.thinking { margin-left: 0.3rem; letter-spacing: 0.1em; }
+.thinking.llm { color: #e1bee7; }
+
+.bot-hand { position: relative; }
+.bot-hand.top {
+  width: 125px;
+  height: 50px;
+  margin-bottom: 10px;
+}
+.bot-hand.left {
+  width: 50px;
+  height: 120px;
+}
+.bot-hand.right {
+  width: 50px;
+  height: 125px;
+}
+.bot-hand .card-back {
+  position: absolute;
+  width: 36px;
+  height: 50px;
+  border-radius: 3px;
+  background: #4169e1;
+  border: 1px solid white;
+  z-index: 5;
+}
+.bot-hand.top .card-back {
+  top: 0;
+  left: calc(var(--stack) * 10px);
+}
+.bot-hand.left .card-back {
+  left: 7px;
+  bottom: calc((var(--stack) - 1) * 10px);
+  transform: rotate(270deg);
+}
+.bot-hand.right .card-back {
+  left: 7px;
+  top: calc((var(--stack) - 1) * 10px);
+  transform: rotate(90deg);
+}
+
+.play-area {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 10;
+  min-width: 0;
+}
+.play-mid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+}
+.played {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.played.top, .played.bottom {
+  width: 100%;
+  height: 120px;
+}
+.played.left, .played.right {
+  width: 120px;
+  height: 120px;
+}
+.played-card { display: flex; }
+.played .played-card + .played-card {
+  margin-left: calc(var(--card-w) * -0.69);
+}
+.played .card {
+  width: calc(var(--card-w) * 0.75);
+  height: calc(var(--card-h) * 0.75);
+}
+.played.top .card { z-index: calc(100 + var(--i, 0)); }
+.played.left .card { z-index: calc(200 + var(--i, 0)); }
+.played.right .card { z-index: calc(300 + var(--i, 0)); }
+.played.bottom .card { z-index: calc(400 + var(--i, 0)); }
+.played.winning .card {
+  outline: 2px solid #ffc107;
+  background: rgba(255,255,255,0.95);
+}
+.play-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-style: italic;
+  color: rgba(255,255,255,0.7);
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.75);
+  font-size: 16px;
+}
+
+.human-hand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 132px;
+  padding: 22px 10px 8px;
+}
+.human-hand .card {
+  width: var(--card-w);
+  height: var(--card-h);
+  margin-left: calc(var(--card-w) * -0.615);
+  z-index: 1;
+}
+.human-hand .card:first-child { margin-left: 0; }
+.human-hand .card.selected {
+  transform: translateY(-14px);
+  z-index: 8;
+}
+.play-actions {
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 8px 0 5px;
+}
+.btn.play {
+  background: #c62828;
+  color: white;
+  min-width: 130px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.btn.play.kitty {
+  background: #2e7d32;
+  border-color: rgba(76, 175, 80, 0.6);
+}
+
+.card {
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: white;
+  color: #111;
+  position: relative;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  padding: 0;
+}
+.card.trump { background: #fffceb; border-color: var(--gold); }
+.card.red { color: #d32f2f; }
+.card-rank, .card-suit { position: absolute; font-weight: 700; }
+.card-rank { top: 4px; left: 5px; font-size: 0.85rem; }
+.card-suit { inset: 0; display: grid; place-items: center; font-size: 1.3rem; }
+.card-rank.bottom {
+  top: auto;
+  left: auto;
+  right: 5px;
+  bottom: 4px;
+  transform: rotate(180deg);
+}
+.card-back-pattern {
+  width: 85%;
+  height: 85%;
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-weight: 700;
+  background: rgba(0,0,0,0.1);
+}
+
+.trick-result {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #ffc107;
+  color: #212121;
+  border: 1px solid #d4b82f;
+  border-radius: 8px;
+  padding: 6px 12px;
+  z-index: 20;
+  text-align: center;
+  min-width: 100px;
+}
+
+.dealing-panel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 30;
+  background: rgba(40, 50, 60, 0.95);
+  color: #e8f4f8;
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.dealing-panel.expanded {
+  max-height: calc(100% - 16px);
+  overflow: auto;
+}
+.deal-progress {
+  height: 8px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.deal-progress span { display: block; height: 100%; background: #00e676; }
+.dealing-panel > p { margin: 0.2rem 0; font-size: 13px; font-weight: 600; }
+.dealing-panel .muted, .dealing-panel .hint {
+  color: #64b5f6;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 400;
+}
+.deal-expand h3 {
+  margin: 16px 0 8px;
+  font-size: 18px;
+  color: #e8f4f8;
+}
+.deal-expand > p {
+  color: #ffd54f;
+  font-weight: 700;
+  border: 1px solid rgba(255, 213, 79, 0.4);
+  border-radius: 8px;
+  padding: 6px 12px;
+  width: 90%;
+  margin: 6px auto 0;
+}
+.declare-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.declare-btn {
+  width: 100px;
+  height: 60px;
+  border-radius: 10px;
+  border: 2px solid #64b5f6;
+  background: rgba(40, 55, 70, 0.9);
+  color: #e8f4f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.declare-btn span { color: #b0bec5; font-size: 10px; }
+.no-options {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 14px;
+}
+.no-options p { margin: 0 0 4px; }
+.continue-btn {
+  background: rgba(60, 75, 90, 0.8);
+  color: #e8f4f8;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px;
+  width: 120px;
+  padding: 12px 0;
+  font-weight: 600;
+}
+.round-modal { text-align: center; }
+.kitty-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0.8rem 0;
+}
+
+@media (min-width: 800px) {
+  .game-shell { max-width: 980px; margin: 0 auto; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --card-w: 44px;
+    --card-h: 64px;
+  }
+  .game-shell { overflow: hidden; }
+  .top-bar { padding: 0.15rem 0.5rem; }
+  .status-bar { margin: 2px 10px 0; }
+  .status-row { min-height: 24px; padding: 0 10px 2px; }
+  .phase-pill, .trump-chip strong { height: 24px; min-width: 48px; font-size: 12px; }
+  .team-card { padding: 3px 8px; }
+  .team-head { margin-bottom: 0; }
+  .team-stats, .points-bar { display: none; }
+  .table { margin: 3px 10px 4px; padding: 4px 8px 6px; }
+  .table:has(.dealing-panel:not(.expanded)) { padding-top: 64px; }
+  .seat.top { margin-top: 0; min-height: 54px; }
+  .seat.bottom { min-height: 96px; padding-top: 0; padding-bottom: 0; }
+  .middle-row { min-height: 118px; }
+  .player-label { height: 24px; font-size: 12px; }
+  .bot-hand.top { width: 100px; height: 34px; margin-bottom: 0; }
+  .bot-hand.left, .bot-hand.right { height: 88px; }
+  .bot-hand.left .card-back { bottom: calc((var(--stack) - 1) * 6px); }
+  .bot-hand.right .card-back { top: calc((var(--stack) - 1) * 6px); }
+  .bot-hand.top .card-back { left: calc(var(--stack) * 7px); }
+  .bot-hand .card-back { width: 26px; height: 36px; }
+  .played.top, .played.bottom, .played.left, .played.right { height: 64px; }
+  .played.left, .played.right { width: 80px; }
+  .human-hand { height: 78px; padding: 10px 8px 2px; }
+  .play-actions { min-height: 0; padding: 0; }
+  .seat.top .player-label,
+  .seat.left .player-label,
+  .seat.right .player-label { margin-bottom: 4px; }
+}
+
+@media (max-width: 380px) {
+  .seat.left, .seat.right { width: 78px; }
+  .player-label { min-width: 64px; font-size: 12px; padding: 0 8px; }
+}

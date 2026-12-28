@@ -1,0 +1,63 @@
+{
+  "appTitle": "Tractor Card Game",
+  "buttons": {
+    "playCards": "Play {{count}} Card",
+    "playCards_plural": "Play {{count}} Cards",
+    "selectMore": "Select {{count}} More Card",
+    "selectMore_plural": "Select {{count}} More Cards"
+  },
+  "loading": "Loading game...",
+  "round": "Round {{number}}",
+  "trump": "Trump",
+  "teams": {
+    "A": "Allies",
+    "B": "Rivals"
+  },
+  "players": {
+    "human": "My Lord",
+    "bot1": "Strategist",
+    "bot2": "Captain",
+    "bot3": "Retainer"
+  },
+  "suits": {
+    "hearts": "Hearts",
+    "diamonds": "Diamonds",
+    "clubs": "Clubs",
+    "spades": "Spades"
+  },
+  "language": {
+    "shortCode": "简体中文",
+    "english": "English",
+    "chinese": "简体中文"
+  },
+  "start": {
+    "subtitle": "Shengji · 升级",
+    "newGame": "New Game",
+    "loadGame": "Load Game",
+    "noSave": "No saved game yet",
+    "hint": "Add to Home Screen for a full-screen table on iPhone and iPad."
+  },
+  "menu": {
+    "title": "Menu",
+    "language": "Language",
+    "save": "Save Game",
+    "saved": "Game saved",
+    "newGame": "New Game",
+    "home": "Start Page",
+    "llm": "AI Settings",
+    "close": "Close",
+    "resume": "Resume"
+  },
+  "botNames": [
+    "Gandalf",
+    "Aragorn",
+    "Legolas",
+    "Gimli",
+    "Sauron",
+    "Saruman",
+    "Boromir",
+    "Faramir",
+    "Samwise",
+    "Frodo"
+  ]
+}

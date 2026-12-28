@@ -1,0 +1,33 @@
+{
+  "status": {
+    "attacking": "Attacking",
+    "defending": "Defending",
+    "rank": "Rank:",
+    "points": "Points:",
+    "pointsCount": "{{count}} pts"
+  },
+  "phases": {
+    "dealing": "Dealing",
+    "declaring": "Declaring",
+    "kittySwap": "Kitty Swap",
+    "playing": "Playing",
+    "scoring": "Scoring",
+    "roundEnd": "Round Complete",
+    "gameOver": "Game Over"
+  },
+  "tricks": {
+    "youWin": "You win!",
+    "playerWins": "{{playerName}} wins!",
+    "pointsAwarded": "+{{points}} pts"
+  },
+  "actions": {
+    "selectCardsToSwap": "Select Cards to Swap",
+    "swapKittyCards": "Swap Kitty Cards",
+    "dealingProgress": "Dealing... {{current}}/{{total}}",
+    "tapToPause": "Tap to pause & declare",
+    "waitingForFirstPlay": "Waiting for first play..."
+  },
+  "llm": {
+    "autoDisabledWarning": "❌ Custom model ({{model}}) automatically disabled after {{count}} consecutive failures. Switched back to the algorithmic AI."
+  }
+}
