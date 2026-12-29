@@ -6,49 +6,9 @@ import {
   resolveOpenRouterModelId,
 } from "../ai/llm/llmModels";
 import { testOpenRouterConnection } from "../ai/llm/llmAIClient";
-import { getCurrentLanguage, t, tNs } from "../locales";
+import { tNs } from "../locales";
 import type { LLMConfig } from "../ai/llm/llmConfig";
 import { DEFAULT_LLM_CONFIG, saveLLMConfig } from "../ai/llm/llmConfig";
-
-export function renderMenu(open: boolean): string {
-  if (!open) return "";
-  const lang = getCurrentLanguage();
-  return `<div class="overlay menu-overlay" data-action="close-menu">
-    <aside class="menu-panel" role="dialog" aria-label="${t("menu.title")}" data-action="">
-      <header class="menu-header">
-        <div>
-          <p class="menu-kicker">${t("start.subtitle")}</p>
-          <h2>${t("menu.title")}</h2>
-        </div>
-        <button type="button" class="menu-close" data-action="close-menu" aria-label="${t("menu.close")}">✕</button>
-      </header>
-      <div class="menu-body">
-        <section class="menu-section">
-          <p class="menu-label">${t("menu.language")}</p>
-          <div class="lang-switch" role="group" aria-label="${t("menu.language")}">
-            <button type="button" class="lang-option ${lang === "en" ? "active" : ""}" data-action="set-language" data-lang="en">${t("language.english")}</button>
-            <button type="button" class="lang-option ${lang === "zh" ? "active" : ""}" data-action="set-language" data-lang="zh">${t("language.chinese")}</button>
-          </div>
-        </section>
-        <section class="menu-section">
-          <button type="button" class="menu-row" data-action="open-llm">
-            <span>${t("menu.llm")}</span>
-            <span class="menu-row-hint">›</span>
-          </button>
-          <button type="button" class="menu-row" data-action="new-game">
-            <span>${t("menu.newGame")}</span>
-            <span class="menu-row-hint">›</span>
-          </button>
-          <button type="button" class="menu-row" data-action="go-home">
-            <span>${t("menu.home")}</span>
-            <span class="menu-row-hint">›</span>
-          </button>
-        </section>
-      </div>
-      <button type="button" class="btn primary menu-resume" data-action="close-menu">${t("menu.resume")}</button>
-    </aside>
-  </div>`;
-}
 
 export interface LLMSettingsDraft {
   enabled: boolean;

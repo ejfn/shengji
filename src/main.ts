@@ -9,7 +9,6 @@ import {
   createLLMSettingsDraft,
   readLLMSettingsDraftFromForm,
   renderLLMSettings,
-  renderMenu,
   saveLLMSettingsFromForm,
   syncLLMSaveButtonLabel,
   type LLMSettingsDraft,
@@ -17,7 +16,6 @@ import {
 import { Card } from "./types";
 
 const controller = new GameController();
-let menuOpen = false;
 let llmOpen = false;
 let llmDraft: LLMSettingsDraft | null = null;
 let confirmNewGame = false;
@@ -71,7 +69,7 @@ function render(): void {
         : ""
     }`;
   } else {
-    root.innerHTML = `${renderGameScreen(view, menuOpen)}${renderMenu(menuOpen)}${renderLLMSettings(
+    root.innerHTML = `${renderGameScreen(view)}${renderLLMSettings(
       llmOpen,
       llmDraft ?? createLLMSettingsDraft(),
     )}${
@@ -179,7 +177,6 @@ function bindGlobalEvents(): void {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      menuOpen = false;
       llmOpen = false;
       llmDraft = null;
       confirmNewGame = false;
@@ -201,7 +198,6 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
     case "new-game":
       if (controller.screen === "game") {
         confirmNewGame = true;
-        menuOpen = false;
         render();
       } else {
         await controller.startNewGame();
@@ -230,18 +226,9 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       }
       break;
     }
-    case "open-menu":
-      menuOpen = true;
-      render();
-      break;
-    case "close-menu":
-      menuOpen = false;
-      render();
-      break;
     case "open-llm":
       llmOpen = true;
       llmDraft = createLLMSettingsDraft();
-      menuOpen = false;
       render();
       break;
     case "close-llm":
@@ -261,10 +248,6 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       }
       break;
     }
-    case "go-home":
-      menuOpen = false;
-      await controller.goHome();
-      break;
     case "play-cards":
       controller.handlePlay();
       break;

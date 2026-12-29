@@ -31,7 +31,7 @@ npm run build
 
 ## Play
 
-Open the Pages URL, or serve `dist/` after `npm run build`. Use **New Game** or **Load Game** on the start page. During a game, open the **☰** menu for language, AI settings, and navigation. Games save automatically.
+Open the Pages URL, or serve `dist/` after `npm run build`. Use **New Game** or **Load Game** on the start page. During a game, tap the algorithm pill in the top-right corner for AI settings. Refresh or reopen the app to return to the start page. Games save automatically.
 
 ## Documentation
 
