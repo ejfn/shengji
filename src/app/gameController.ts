@@ -144,15 +144,6 @@ export class GameController {
     this.emit();
   }
 
-  async goHome(): Promise<void> {
-    await this.persistNow();
-    this.stopTimers();
-    this.screen = "start";
-    this.gameState = null;
-    this.resetTransient();
-    await this.refreshSaveFlag();
-  }
-
   async persistNow(): Promise<void> {
     if (!this.gameState || this.gameState.gamePhase === GamePhase.GameOver) return;
     const result = await saveGameState(this.gameState);

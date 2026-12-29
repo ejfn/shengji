@@ -27,10 +27,7 @@ import {
 import type { AppViewState } from "../app/gameController";
 import { renderCard, renderCardBack, renderCardRow } from "./cards";
 
-export function renderGameScreen(
-  view: AppViewState,
-  menuOpen: boolean,
-): string {
+export function renderGameScreen(view: AppViewState): string {
   const gameState = view.gameState;
   if (!gameState) {
     return `<div class="loading">${t("loading")}</div>`;
@@ -51,13 +48,12 @@ export function renderGameScreen(
 
   return `<div class="game-shell">
     <header class="top-bar">
-      <button type="button" class="icon-btn menu-btn" data-action="open-menu" aria-label="${t("menu.title")}">☰</button>
       <h1>${t("appTitle")}</h1>
-      <span class="llm-pill ${isLLMEnabled() ? "on" : ""}" title="${
+      <button type="button" class="llm-pill ${isLLMEnabled() ? "on" : ""}" data-action="open-llm" aria-label="${t("menu.llm")}" title="${
         isLLMEnabled() ? t("menu.llmOn") : t("menu.llmOff")
       }">${
         isLLMEnabled() ? t("menu.pillLlm") : t("menu.pillAlgo")
-      }</span>
+      }</button>
     </header>
     ${renderStatus(gameState)}
     ${
@@ -81,7 +77,6 @@ export function renderGameScreen(
         : ""
     }
     ${view.alert ? `<div class="alert-banner"><span>${escapeHtml(view.alert)}</span><button type="button" data-action="dismiss-alert">✕</button></div>` : ""}
-    ${menuOpen ? "" : ""}
   </div>`;
 }
 
