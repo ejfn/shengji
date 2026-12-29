@@ -6,9 +6,6 @@ Browser implementation of the Chinese card game **Tractor**, also called **Sheng
 
 **https://ejfn.github.io/shengji/**
 
-- [ejfn/shengji](https://github.com/ejfn/shengji)
-- [ejfn/tractor-game](https://github.com/ejfn/tractor-game)
-
 It runs on phones, tablets, and desktop browsers, including iPhone/iPad Safari via **Add to Home Screen**.
 
 ## Features
