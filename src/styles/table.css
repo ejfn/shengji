@@ -198,6 +198,8 @@
   width: 100%;
   min-height: 220px;
   position: relative;
+  container-type: size;
+  container-name: trick;
 }
 .seat.left, .seat.right {
   width: 100px;
@@ -349,6 +351,10 @@
 }
 .played.left.long { transform: translateY(-96%); }
 .played.right.long { transform: translateY(-4%); }
+@container trick (max-height: 260px) {
+  .played.left.long { transform: translateY(calc(-50% - 30px)); }
+  .played.right.long { transform: translateY(calc(-50% + 30px)); }
+}
 .play-center { display: none; }
 .played-card { display: flex; }
 .played .played-card + .played-card {
@@ -871,7 +877,20 @@
   .seat.top .player-label { margin-bottom: 6px; }
   .bot-hand.top { margin-bottom: 4px; }
   .played.top { top: 8px; }
-  .middle-row { min-height: 248px; }
+  .middle-row { min-height: 168px; }
   .table { padding-bottom: 8px; }
   .human-hand { height: 130px; padding: 22px 2px 6px; }
+}
+
+@media (max-height: 760px) and (orientation: portrait) {
+  .status-bar { margin-top: 4px; }
+  .status-row { min-height: 28px; padding: 0 10px 4px; }
+  .team-card { padding: 6px 8px; }
+  .team-head { margin-bottom: 2px; }
+  .team-stats { margin-bottom: 2px; }
+  .seat.top { min-height: 88px; }
+  .middle-row { min-height: 168px; }
+  .seat.bottom .player-label { margin-bottom: 4px; }
+  .human-hand { height: 118px; padding: 16px 2px 4px; }
+  .play-actions { height: 38px; min-height: 38px; }
 }
