@@ -2,7 +2,7 @@
 
 **Comprehensive Rules & Strategy Guide for Tractor (升级/Shengji/八十分)**
 
-*For AI details, see **[AI System](ai_system.md)** | For development, see **[AGENTS.md](../AGENTS.md)***
+*For AI details, see **[AI System](ai_system.md)** | For table layout, see **[Table Layout](table_layout.md)** | For development, see **[AGENTS.md](../AGENTS.md)***
 
 ---
 

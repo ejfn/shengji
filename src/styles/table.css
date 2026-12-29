@@ -876,4 +876,62 @@
   .middle-row { min-height: 0; }
   .table { padding-bottom: 8px; }
   .human-hand { height: 130px; padding: 22px 2px 6px; }
+  .play-area { --stack-extra: 0px; }
+  .played {
+    --played-card-h: min(calc(var(--card-h) * 0.86), max(62px, calc(100cqh + var(--stack-extra) - 116px)));
+    --played-card-w: calc(var(--played-card-h) * var(--card-w) / var(--card-h));
+  }
+  .played.left.long,
+  .played.right.long {
+    transform: none;
+  }
+  .played.left.long {
+    top: calc(8px + (100cqh + var(--stack-extra) - var(--played-card-h) - 8px) / 3);
+  }
+  .played.right.long {
+    top: calc(8px + 2 * (100cqh + var(--stack-extra) - var(--played-card-h) - 8px) / 3);
+  }
+  .played.bottom.long {
+    top: calc(8px + 3 * (100cqh + var(--stack-extra) - var(--played-card-h) - 8px) / 3);
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .play-area { z-index: 13; --stack-extra: 40px; }
+}
+
+@media (orientation: portrait) and (min-height: 901px) {
+  .played.top { top: 8px; }
+  .played {
+    --played-card-h: calc(var(--card-h) * 0.86);
+    --played-card-w: calc(var(--card-h) * 0.86 * var(--card-w) / var(--card-h));
+  }
+  .played.left.long,
+  .played.right.long {
+    transform: none;
+  }
+  .played.left.long {
+    top: calc(8px + (100cqh - var(--played-card-h) - 8px) / 3);
+  }
+  .played.right.long {
+    top: calc(8px + 2 * (100cqh - var(--played-card-h) - 8px) / 3);
+  }
+  .played.bottom.long {
+    top: calc(8px + 3 * (100cqh - var(--played-card-h) - 8px) / 3);
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-height: 780px) and (orientation: portrait) {
+  .status-bar { margin-top: 4px; }
+  .status-row { min-height: 30px; padding: 0 10px 6px; }
+  .team-card { padding: 6px 8px; }
+  .team-head { margin-bottom: 2px; }
+  .team-stats { margin-bottom: 2px; }
+  .points-bar { display: none; }
+  .seat.top { min-height: 92px; }
+  .table { margin-top: 3px; padding-top: 6px; }
 }
