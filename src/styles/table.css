@@ -349,12 +349,8 @@
   justify-content: flex-end;
   z-index: 3;
 }
-.played.left.long { transform: translateY(-96%); }
-.played.right.long { transform: translateY(-4%); }
-@container trick (max-height: 260px) {
-  .played.left.long { transform: translateY(calc(-50% - 30px)); }
-  .played.right.long { transform: translateY(calc(-50% + 30px)); }
-}
+.played.left.long { transform: translateY(max(-96%, -50cqh)); }
+.played.right.long { transform: translateY(min(-4%, calc(50cqh - 100%))); }
 .play-center { display: none; }
 .played-card { display: flex; }
 .played .played-card + .played-card {
