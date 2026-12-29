@@ -51,6 +51,7 @@ function render(): void {
   const handScroll = root.querySelector(".human-hand")?.scrollLeft ?? 0;
 
   const inGame = view.screen !== "start";
+  document.documentElement.classList.toggle("in-game", inGame);
   document.body.classList.toggle("in-game", inGame);
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) {
