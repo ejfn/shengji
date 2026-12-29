@@ -756,37 +756,69 @@
   font-size: 13px;
   font-weight: 600;
 }
-.round-modal { text-align: center; }
-.round-modal .modal-banner { justify-content: center; }
-.round-body { align-items: center; }
+.round-modal {
+  text-align: center;
+  background: #fafafa;
+  color: #2c3e50;
+  border: 2px solid #ffd700;
+  border-radius: 16px;
+  width: min(320px, 90%);
+  box-shadow: 0 6px 8px rgba(0,0,0,0.3);
+  --card-w: 50px;
+  --card-h: 74px;
+  --card-rank-size: 0.74rem;
+  --card-suit-size: 0.88rem;
+  --card-center-size: 1.15rem;
+  --card-overlap: 30px;
+}
+.round-modal .modal-banner {
+  background: #fafafa;
+  color: #2c3e50;
+  border-bottom: 0;
+  justify-content: center;
+  padding: 20px 20px 0;
+}
+.round-modal .modal-banner h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+.round-body {
+  align-items: center;
+  padding: 8px 20px 20px;
+  gap: 8px;
+}
 .round-message {
   margin: 0;
-  font-size: 1.12rem;
-  line-height: 1.45;
-  color: #1b2418;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: #34495e;
 }
 .kitty-tray {
   width: 100%;
-  padding: 0.7rem 0.45rem 0.55rem;
-  background: var(--felt);
-  border: 3px solid var(--felt-border);
-  border-radius: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 .kitty-bonus {
   margin: 0;
-  min-height: 32px;
-  padding: 0.28rem 0.75rem;
-  border-radius: 16px;
-  background: #e8f5e9;
-  color: #1b5e20;
-  border: 1px solid #2e7d32;
-  font-size: 0.92rem;
-  font-weight: 700;
+  padding: 0;
+  background: transparent;
+  color: #34495e;
+  border: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
 }
-.round-modal.win .modal-banner h2 { color: #f0d56a; }
+.round-modal.loss .modal-banner h2 { color: #808080; }
 .round-modal.win .btn.primary {
-  background: linear-gradient(#e6cb62, #c9a62e);
-  color: #1b2418;
+  background: #ff6b35;
+  color: #fff;
+}
+.round-modal.loss .btn.primary {
+  background: #a9a9a9;
+  color: #333;
 }
 .kitty-row {
   display: flex;
@@ -794,6 +826,7 @@
   align-items: flex-end;
   flex-wrap: nowrap;
   margin: 0;
+  max-width: 100%;
 }
 .kitty-row .played-card {
   position: relative;
