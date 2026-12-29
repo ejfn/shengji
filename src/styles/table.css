@@ -750,12 +750,23 @@
   font-weight: 600;
 }
 .round-modal { text-align: center; }
+.round-modal p { font-size: 1.15rem; line-height: 1.45; }
 .kitty-row {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.2rem;
+  align-items: flex-end;
+  flex-wrap: nowrap;
   margin: 0.8rem 0;
+}
+.kitty-row .played-card {
+  position: relative;
+  z-index: var(--i, 0);
+}
+.kitty-row .played-card + .played-card {
+  margin-left: calc(var(--card-overlap) * -1);
+}
+.kitty-row .played-card:not(:last-child) .card:not(.joker) .card-suit {
+  display: none;
 }
 
 @media (min-width: 800px) {
