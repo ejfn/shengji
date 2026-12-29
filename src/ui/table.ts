@@ -19,7 +19,7 @@ import {
   TeamId,
 } from "../types";
 import { sortCards } from "../utils/cardSorting";
-import { getSuitSymbol } from "../utils/suitHelpers";
+import { renderSuitIcon } from "./suits";
 import {
   getPlayerDisplayName,
   getTeamDisplayName,
@@ -53,8 +53,10 @@ export function renderGameScreen(
     <header class="top-bar">
       <button type="button" class="icon-btn menu-btn" data-action="open-menu" aria-label="${t("menu.title")}">☰</button>
       <h1>${t("appTitle")}</h1>
-      <span class="llm-pill ${isLLMEnabled() ? "on" : ""}">${
-        isLLMEnabled() ? "LLM" : "AI"
+      <span class="llm-pill ${isLLMEnabled() ? "on" : ""}" title="${
+        isLLMEnabled() ? t("menu.llmOn") : t("menu.llmOff")
+      }">${
+        isLLMEnabled() ? t("menu.pillLlm") : t("menu.pillAlgo")
       }</span>
     </header>
     ${renderStatus(gameState)}
@@ -89,9 +91,9 @@ function renderStatus(gameState: GameState): string {
   const trumpSuit = gameState.trumpInfo.trumpSuit;
   const trumpLabel =
     trumpSuit && trumpSuit !== Suit.None
-      ? `${gameState.trumpInfo.trumpRank}${getSuitSymbol(trumpSuit)}`
+      ? `${gameState.trumpInfo.trumpRank}<span class="suit-mark">${renderSuitIcon(trumpSuit)}</span>`
       : trumpSuit === Suit.None
-        ? `${gameState.trumpInfo.trumpRank} 🤡`
+        ? `${gameState.trumpInfo.trumpRank}<span class="suit-mark">${renderSuitIcon(Suit.None, JokerType.Big)}</span>`
         : `${gameState.trumpInfo.trumpRank}`;
 
   return `<section class="status-bar">
@@ -183,9 +185,10 @@ function renderPlayArea(gameState: GameState, view: AppViewState): string {
   const pile = (playerId: PlayerId, position: string) => {
     const cards = bySeat(playerId);
     if (cards.length === 0) return `<div class="played ${position}"></div>`;
+    const overlap = cards.length >= 7 ? 36 : cards.length >= 5 ? 33 : cards.length >= 3 ? 30 : 28;
     return `<div class="played ${position} ${
       playerId === winnerId ? "winning" : ""
-    }">${renderCardRow(cards, {
+    }${cards.length >= 4 ? " long" : ""}" style="--played-overlap:${overlap}px">${renderCardRow(cards, {
       trumpInfo: gameState.trumpInfo,
       compact: true,
     })}</div>`;
@@ -206,7 +209,11 @@ function renderPlayArea(gameState: GameState, view: AppViewState): string {
       ${pile(PlayerId.Bot1, "right")}
     </div>
     ${pile(PlayerId.Human, "bottom")}
-    ${empty ? `<div class="play-empty">${tGame("actions.waitingForFirstPlay")}</div>` : ""}
+    ${
+      empty && gameState.gamePhase === GamePhase.Playing
+        ? `<div class="play-empty">${tGame("actions.waitingForFirstPlay")}</div>`
+        : ""
+    }
   </div>`;
 }
 
@@ -256,15 +263,18 @@ function renderHuman(
       ${gameState.roundStartingPlayerIndex === humanIndex ? "👑 " : ""}${getPlayerDisplayName(tCommon, human)}
     </div>
     <div class="human-hand">
-      ${hand
-        .map((card) =>
-          renderCard(card, {
-            selected: selected.has(card.id),
-            trumpInfo: gameState.trumpInfo,
-            playable: canSelect,
-          }),
-        )
-        .join("")}
+      <div class="human-hand-row">
+        ${hand
+          .map((card, index) =>
+            renderCard(card, {
+              selected: selected.has(card.id),
+              trumpInfo: gameState.trumpInfo,
+              playable: canSelect,
+              stackIndex: index,
+            }),
+          )
+          .join("")}
+      </div>
     </div>
     <div class="play-actions">${action}</div>
   </div>`;
@@ -283,7 +293,7 @@ function renderTrickResult(view: AppViewState, gameState: GameState): string {
       : tGame("tricks.playerWins", { playerName: name });
   const points =
     view.lastTrickPoints > 0 && team && !team.isDefending
-      ? `<div>${tGame("tricks.pointsAwarded", { points: view.lastTrickPoints })}</div>`
+      ? `<div class="trick-points">${tGame("tricks.pointsAwarded", { points: view.lastTrickPoints })}</div>`
       : "";
   return `<div class="trick-result"><strong>${title}</strong>${points}</div>`;
 }
@@ -322,7 +332,7 @@ function renderDealingPanel(gameState: GameState, view: AppViewState): string {
               current.playerId,
               gameState.players,
             ),
-            declaration: declarationLabel(current.type, current.suit),
+            declaration: declarationMarkup(current.type, current.suit),
           })}</p>`
         : ""
     }
@@ -340,7 +350,7 @@ function renderDealingPanel(gameState: GameState, view: AppViewState): string {
             <p>${
               current
                 ? tTrump("messages.trumpDeclarationLabel", {
-                    declaration: declarationLabel(current.type, current.suit),
+                    declaration: declarationMarkup(current.type, current.suit),
                     playerName: getPlayerDisplayName(
                       tNs("common"),
                       current.playerId,
@@ -356,7 +366,7 @@ function renderDealingPanel(gameState: GameState, view: AppViewState): string {
                       .map(
                         (option, index) =>
                           `<button type="button" class="declare-btn" data-action="declare" data-index="${index}">
-                            <strong>${declarationLabel(option.type, option.suit)}</strong>
+                            <strong>${declarationMarkup(option.type, option.suit)}</strong>
                             <span>${declarationDescription(option.type)}</span>
                           </button>`,
                       )
@@ -488,9 +498,13 @@ function declarationLabel(type: DeclarationType, suit: Suit): string {
       : type === DeclarationType.SmallJokerPair
         ? JokerType.Small
         : undefined;
-  const symbol = getSuitSymbol(suit, joker);
+  const symbol = renderSuitIcon(suit, joker);
   if (type === DeclarationType.Single) return symbol;
   return `${symbol}${symbol}`;
+}
+
+function declarationMarkup(type: DeclarationType, suit: Suit): string {
+  return `<span class="suit-mark">${declarationLabel(type, suit)}</span>`;
 }
 
 function escapeHtml(value: string): string {

@@ -1,6 +1,7 @@
 {
-  "name": "Shengji",
-  "short_name": "Shengji",
+  "id": "./",
+  "name": "Shengji · 升级",
+  "short_name": "升级",
   "description": "Tractor (Shengji / 升级) card game",
   "start_url": "./",
   "scope": "./",
@@ -12,17 +13,20 @@
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icons/apple-touch-icon.png",
-      "sizes": "144x144",
-      "type": "image/png"
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

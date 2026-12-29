@@ -31,11 +31,9 @@
     "chinese": "简体中文"
   },
   "start": {
-    "subtitle": "Shengji · 升级",
+    "subtitle": "Shengji",
     "newGame": "New Game",
-    "loadGame": "Load Game",
-    "noSave": "No saved game yet",
-    "hint": "Add to Home Screen for a full-screen table on iPhone and iPad."
+    "loadGame": "Load Game"
   },
   "menu": {
     "title": "Menu",
@@ -45,6 +43,10 @@
     "newGame": "New Game",
     "home": "Start Page",
     "llm": "AI Settings",
+    "pillAlgo": "Algorithm",
+    "pillLlm": "LLM",
+    "llmOff": "Opponents are using the built-in algorithm",
+    "llmOn": "Opponents are using the language model",
     "close": "Close",
     "resume": "Resume"
   },

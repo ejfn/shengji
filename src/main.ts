@@ -16,6 +16,13 @@ const controller = new GameController();
 let menuOpen = false;
 let llmOpen = false;
 let confirmNewGame = false;
+let handDrag: {
+  pointerId: number;
+  startX: number;
+  startScroll: number;
+  moved: boolean;
+} | null = null;
+let suppressCardClick = false;
 
 async function boot(): Promise<void> {
   await initI18n();
@@ -23,6 +30,13 @@ async function boot(): Promise<void> {
   controller.subscribe(render);
   render();
   bindGlobalEvents();
+  const persist = () => {
+    void controller.persistNow();
+  };
+  window.addEventListener("pagehide", persist);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") persist();
+  });
 }
 
 function render(): void {
@@ -61,13 +75,54 @@ function renderNewGameConfirm(): string {
 }
 
 function bindGlobalEvents(): void {
+  document.addEventListener("pointerdown", (event) => {
+    const target = event.target as HTMLElement | null;
+    const hand = target?.closest<HTMLElement>(".human-hand");
+    if (!hand || event.button !== 0) return;
+    suppressCardClick = false;
+    handDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScroll: hand.scrollLeft,
+      moved: false,
+    };
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    if (!handDrag || event.pointerId !== handDrag.pointerId) return;
+    const hand = document.querySelector<HTMLElement>(".human-hand");
+    if (!hand) return;
+    const dx = event.clientX - handDrag.startX;
+    if (!handDrag.moved && Math.abs(dx) < 8) return;
+    handDrag.moved = true;
+    hand.classList.add("dragging");
+    hand.scrollLeft = handDrag.startScroll - dx;
+    event.preventDefault();
+  });
+
+  const endHandDrag = (event: PointerEvent) => {
+    if (!handDrag || event.pointerId !== handDrag.pointerId) return;
+    if (handDrag.moved) suppressCardClick = true;
+    document.querySelector(".human-hand")?.classList.remove("dragging");
+    handDrag = null;
+  };
+  document.addEventListener("pointerup", endHandDrag);
+  document.addEventListener("pointercancel", endHandDrag);
+
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement | null;
     if (!target) return;
+    if (suppressCardClick) {
+      suppressCardClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const actionEl = target.closest<HTMLElement>("[data-action]");
     const cardEl = target.closest<HTMLElement>("[data-card-id]");
 
     if (cardEl && controller.gameState) {
+      event.preventDefault();
       const card = findCard(cardEl.dataset.cardId || "");
       if (card) controller.handleCardSelect(card);
       return;
@@ -133,6 +188,14 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       await changeLanguageCustom(getCurrentLanguage() === "en" ? "zh" : "en");
       render();
       break;
+    case "set-language": {
+      const value = el?.dataset.lang;
+      if (value === "en" || value === "zh") {
+        await changeLanguageCustom(value);
+        render();
+      }
+      break;
+    }
     case "open-menu":
       menuOpen = true;
       render();
@@ -161,10 +224,6 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       }
       break;
     }
-    case "save-game":
-      await controller.saveCurrentGame();
-      menuOpen = false;
-      break;
     case "go-home":
       menuOpen = false;
       await controller.goHome();

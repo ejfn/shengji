@@ -79,7 +79,6 @@ export class GameController {
   private lastAiTurnKey = "";
   private pendingRoundState: GameState | null = null;
   private previousPhase: GamePhase | null = null;
-  private lastSaveAt = 0;
   private opportunityHash = "";
 
   screen: Screen = "start";
@@ -146,11 +145,18 @@ export class GameController {
   }
 
   async goHome(): Promise<void> {
+    await this.persistNow();
     this.stopTimers();
     this.screen = "start";
     this.gameState = null;
     this.resetTransient();
     await this.refreshSaveFlag();
+  }
+
+  async persistNow(): Promise<void> {
+    if (!this.gameState || this.gameState.gamePhase === GamePhase.GameOver) return;
+    const result = await saveGameState(this.gameState);
+    if (result.success) this.hasSavedGame = true;
   }
 
   async startNewGame(): Promise<void> {
@@ -198,14 +204,6 @@ export class GameController {
       this.afterStateChange();
     }
     return true;
-  }
-
-  async saveCurrentGame(): Promise<void> {
-    if (!this.gameState) return;
-    const result = await saveGameState(this.gameState);
-    this.hasSavedGame = result.success;
-    this.alert = result.success ? t("menu.saved") : result.error || "Save failed";
-    this.emit();
   }
 
   dismissAlert(): void {
@@ -376,13 +374,7 @@ export class GameController {
   }
 
   private maybeAutoSave(): void {
-    if (!this.gameState || this.gameState.gamePhase === GamePhase.GameOver) return;
-    const now = Date.now();
-    if (now - this.lastSaveAt < 1500) return;
-    this.lastSaveAt = now;
-    void saveGameState(this.gameState).then((result) => {
-      if (result.success) this.hasSavedGame = true;
-    });
+    void this.persistNow();
   }
 
   private maybePreselectKitty(): void {
