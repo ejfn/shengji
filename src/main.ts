@@ -6,15 +6,20 @@ import { changeLanguageCustom, getCurrentLanguage, initI18n, t } from "./locales
 import { renderStartScreen } from "./ui/startScreen";
 import { declarationFromIndex, renderGameScreen } from "./ui/table";
 import {
+  createLLMSettingsDraft,
+  readLLMSettingsDraftFromForm,
   renderLLMSettings,
   renderMenu,
   saveLLMSettingsFromForm,
+  syncLLMSaveButtonLabel,
+  type LLMSettingsDraft,
 } from "./ui/menu";
 import { Card } from "./types";
 
 const controller = new GameController();
 let menuOpen = false;
 let llmOpen = false;
+let llmDraft: LLMSettingsDraft | null = null;
 let confirmNewGame = false;
 let handDrag: {
   pointerId: number;
@@ -45,6 +50,17 @@ function render(): void {
   const view = controller.getViewState();
   const handScroll = root.querySelector(".human-hand")?.scrollLeft ?? 0;
 
+  const inGame = view.screen !== "start";
+  document.body.classList.toggle("in-game", inGame);
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.setAttribute("content", inGame ? "#0f3d24" : "#0B4619");
+  }
+
+  if (llmOpen) {
+    llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft ?? createLLMSettingsDraft();
+  }
+
   if (view.screen === "start") {
     root.innerHTML = `${renderStartScreen(view.hasSavedGame)}${
       view.alert
@@ -52,7 +68,10 @@ function render(): void {
         : ""
     }`;
   } else {
-    root.innerHTML = `${renderGameScreen(view, menuOpen)}${renderMenu(menuOpen)}${renderLLMSettings(llmOpen)}${
+    root.innerHTML = `${renderGameScreen(view, menuOpen)}${renderMenu(menuOpen)}${renderLLMSettings(
+      llmOpen,
+      llmDraft ?? createLLMSettingsDraft(),
+    )}${
       confirmNewGame ? renderNewGameConfirm() : ""
     }`;
     const hand = root.querySelector(".human-hand");
@@ -142,12 +161,24 @@ function bindGlobalEvents(): void {
         void changeLanguageCustom(value).then(() => render());
       }
     }
+    if (target?.id === "llm-enabled" || target?.getAttribute("name") === "llm-model-mode") {
+      llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
+      syncLLMSaveButtonLabel();
+    }
+  });
+
+  document.addEventListener("input", (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.id === "llm-api-key" || target?.id === "llm-custom-model") {
+      llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
+    }
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       menuOpen = false;
       llmOpen = false;
+      llmDraft = null;
       confirmNewGame = false;
       render();
     }
@@ -206,20 +237,23 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       break;
     case "open-llm":
       llmOpen = true;
+      llmDraft = createLLMSettingsDraft();
       menuOpen = false;
       render();
       break;
     case "close-llm":
       llmOpen = false;
+      llmDraft = null;
       render();
       break;
     case "save-llm": {
       const status = document.getElementById("llm-status");
       if (status) status.textContent = "…";
-      const message = await saveLLMSettingsFromForm();
-      if (status) status.textContent = message;
-      if (message.startsWith("✓") || message.toLowerCase().includes("ready") || message.includes("已")) {
+      const result = await saveLLMSettingsFromForm();
+      if (status) status.textContent = result.message;
+      if (result.success) {
         llmOpen = false;
+        llmDraft = null;
         render();
       }
       break;

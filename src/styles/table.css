@@ -7,7 +7,6 @@
   padding-bottom: var(--safe-bottom);
   background:
     linear-gradient(var(--header), var(--header)) top / 100% calc(var(--safe-top) + 58px) no-repeat,
-    linear-gradient(var(--felt), var(--felt)) bottom / 100% calc(var(--safe-bottom) + 24px) no-repeat,
     var(--bg);
   position: relative;
   overflow: hidden;
@@ -185,6 +184,10 @@
   position: relative;
   z-index: 12;
 }
+.seat.bottom .player-label {
+  z-index: 20;
+  margin-bottom: 8px;
+}
 .middle-row {
   display: flex;
   justify-content: space-between;
@@ -228,8 +231,32 @@
   border-color: #ffebee;
 }
 .player-label.active { outline: 2px solid #ffe082; }
-.thinking { margin-left: 0.3rem; letter-spacing: 0.1em; }
-.thinking.llm { color: #e1bee7; }
+.thinking {
+  position: absolute;
+  top: -7px;
+  right: -11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #ffc107;
+  border: 1px solid #ffd54f;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+  z-index: 24;
+  pointer-events: none;
+}
+.thinking i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  display: block;
+}
+.thinking.llm {
+  background: #7b1fa2;
+  border-color: #ab47bc;
+}
 
 .bot-hand { position: relative; }
 .bot-hand.top {
@@ -347,13 +374,14 @@
   overflow-y: hidden;
   flex: 0 0 auto;
   width: 100%;
-  height: 132px;
-  padding: 18px 2px 8px;
+  height: 140px;
+  padding: 24px 2px 8px;
   margin: 0 2px;
   width: calc(100% - 4px);
   scrollbar-width: none;
   position: relative;
-  z-index: 2;
+  z-index: 1;
+  isolation: isolate;
   -webkit-overflow-scrolling: touch;
   touch-action: none;
   cursor: grab;
@@ -396,18 +424,17 @@
 .human-hand .card:not(:last-child):not(.selected):not(.joker) .card-suit { display: none; }
 .human-hand .card.joker:not(:last-child):not(.selected) .card-suit {
   inset: auto;
-  left: 13px;
+  left: 11px;
   top: 50%;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   transform: translateY(-50%);
-  font-size: 14px;
+  font-size: 20px;
 }
 .human-hand .card.selected {
   transform: translateY(-16px);
   outline: 2px solid #ffe082;
   box-shadow: 0 8px 14px rgba(0,0,0,0.28);
-  z-index: 40;
 }
 .play-actions {
   height: 44px;
@@ -416,12 +443,7 @@
   place-items: center;
   padding: 4px 0 2px;
   position: relative;
-  z-index: 6;
-}
-.play-actions:empty {
-  height: 0;
-  min-height: 0;
-  padding: 0;
+  z-index: 3;
 }
 .btn.play {
   display: inline-flex;
@@ -530,8 +552,9 @@
 }
 .played .card-corner { top: 5px; left: 3px; gap: 0; }
 .played .card-corner.bottom { top: auto; left: auto; right: 3px; bottom: 5px; }
+.card.joker .card-suit { font-size: calc(var(--card-center-size) * 1.28); }
 .played .card:not(.joker) .card-suit { display: none; }
-.played .card.joker .card-suit { font-size: calc(var(--card-center-size) * 0.72); }
+.played .card.joker .card-suit { font-size: calc(var(--card-center-size) * 0.95); }
 .played .card-rank { font-size: calc(var(--card-rank-size) * 0.78); }
 .played .card-suit-small {
   font-size: calc(var(--card-suit-size) * 0.78);
@@ -759,7 +782,6 @@
   .game-shell {
     background:
       linear-gradient(var(--header), var(--header)) top / 100% calc(var(--safe-top) + 40px) no-repeat,
-      linear-gradient(var(--felt), var(--felt)) bottom / 100% calc(var(--safe-bottom) + 20px) no-repeat,
       var(--bg);
   }
   .top-bar { min-height: calc(40px + var(--safe-top)); padding: calc(0.22rem + var(--safe-top)) 0.5rem 0.22rem; }
@@ -793,18 +815,21 @@
   .played.top, .played.bottom, .played.left, .played.right { height: 64px; }
   .played.left, .played.right { height: 64px; }
   .played .played-card + .played-card { margin-left: -18px; }
-  .human-hand { height: 74px; padding: 10px 8px 2px; }
+  .seat.bottom .player-label { margin-bottom: 2px; }
+  .thinking { top: -6px; right: -8px; padding: 2px 5px; gap: 2px; }
+  .thinking i { width: 4px; height: 4px; }
+  .human-hand { height: 82px; padding: 16px 8px 2px; }
+  .human-hand .card.selected { transform: translateY(-10px); }
   .human-hand .joker-word { font-size: 0.54rem; top: 2px; left: 1px; }
   .human-hand .card.joker:not(:last-child):not(.selected) .card-suit {
-    left: 10px;
-    width: 11px;
-    height: 11px;
-    font-size: 11px;
+    left: 8px;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
   }
   .played .joker-word { font-size: 0.4rem; }
   .trump-chip strong { font-size: var(--card-rank-size); }
   .play-actions { height: 34px; min-height: 34px; padding: 1px 0; }
-  .play-actions:empty { height: 0; min-height: 0; padding: 0; }
   .btn.play { height: 30px; }
   .seat.top .player-label,
   .seat.left .player-label,
@@ -821,5 +846,5 @@
   .seat.top { margin-top: 4px; min-height: 92px; }
   .middle-row { min-height: 168px; }
   .table { padding-bottom: 8px; }
-  .human-hand { height: 122px; padding: 16px 2px 6px; }
+  .human-hand { height: 130px; padding: 22px 2px 6px; }
 }

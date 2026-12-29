@@ -166,7 +166,7 @@ function renderSeat(
       gameState.currentPlayerIndex === index ? "active" : ""
     }">
       ${gameState.roundStartingPlayerIndex === index ? "👑 " : ""}${getPlayerDisplayName(tNs("common"), player)}
-      ${thinking ? `<span class="thinking ${isLLMEnabled() ? "llm" : ""}">•••</span>` : ""}
+      ${thinking ? `<span class="thinking ${isLLMEnabled() ? "llm" : ""}" aria-hidden="true"><i></i><i></i><i></i></span>` : ""}
     </div>
     <div class="bot-hand ${position}">${backs}</div>
   </div>`;
