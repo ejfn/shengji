@@ -31,6 +31,10 @@ body.in-game,
 body.in-game #app {
   background: var(--bg);
 }
+.screen-root {
+  height: 100%;
+  min-height: 100%;
+}
 body {
   font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
   background: var(--felt);
@@ -45,6 +49,10 @@ input, textarea, select {
 }
 button, select, input { font: inherit; }
 button { cursor: pointer; }
+:focus-visible {
+  outline: 2px solid #ffe082;
+  outline-offset: 2px;
+}
 .btn {
   border: 0;
   border-radius: 999px;
@@ -85,7 +93,7 @@ button { cursor: pointer; }
 }
 .overlay:has(.modal) { justify-content: center; align-items: center; }
 .overlay:has(.round-modal) { background: rgba(0, 0, 0, 0.85); }
-.modal-banner, .menu-header, .modal-actions, .start-actions, .status-row, .team-head, .team-stats {
+.modal-banner, .modal-actions, .start-actions, .status-row, .team-head, .team-stats {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -98,7 +106,7 @@ button { cursor: pointer; }
   padding: 12px 20px;
   border-bottom: 1px solid rgba(255,255,255,0.08);
 }
-.modal-banner h2, .menu-header h2 {
+.modal-banner h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
@@ -121,7 +129,7 @@ button { cursor: pointer; }
   max-height: calc(100dvh - 1.5rem);
   overflow: hidden;
 }
-.llm-body, .round-body, .confirm-body {
+.llm-body, .round-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -135,31 +143,6 @@ button { cursor: pointer; }
   line-height: 1.4;
   text-align: center;
 }
-.confirm-modal {
-  background: #fafafa;
-  color: #2c3e50;
-}
-.confirm-modal .modal-banner {
-  background: #fafafa;
-  color: #2c3e50;
-  border-bottom: 0;
-  padding: 20px 20px 0;
-  justify-content: center;
-}
-.confirm-modal .modal-banner h2 {
-  font-size: 24px;
-  font-weight: 700;
-}
-.confirm-body { padding: 12px 20px calc(20px + var(--safe-bottom)); }
-.confirm-body p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 500;
-  color: #34495e;
-  text-align: center;
-}
-.confirm-body .muted { color: #64748b; font-size: 14px; }
 .lang-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -271,7 +254,7 @@ button { cursor: pointer; }
 .llm-modal .modal-actions {
   padding-top: 4px;
 }
-.llm-modal .btn, .confirm-modal .btn, .round-modal .btn {
+.llm-modal .btn, .round-modal .btn {
   border-radius: 8px;
   padding: 10px 16px;
   font-size: 13px;
@@ -283,21 +266,9 @@ button { cursor: pointer; }
   color: #94a3b8;
   font-weight: 600;
 }
-.confirm-modal .btn.ghost {
-  background: #eef2f5;
-  border: 1px solid #d5dde3;
-  color: #34495e;
-}
 .llm-modal .btn.primary {
   background: #7b1fa2;
   color: #fff;
-}
-.confirm-modal .btn.primary {
-  background: #4caf50;
-  color: #fff;
-  font-size: 16px;
-  border-radius: 24px;
-  padding: 12px 20px;
 }
 .round-modal .btn.primary {
   background: #4caf50;
@@ -424,10 +395,10 @@ button { cursor: pointer; }
   .start-panel h1 { white-space: nowrap; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .menu-header h2, .modal-banner h2 { font-size: 16px; }
+  .modal-banner h2 { font-size: 16px; }
   .modal-banner { padding: 10px 14px; }
-  .llm-body, .round-body, .confirm-body { padding: 12px 12px calc(12px + var(--safe-bottom)); gap: 10px; }
-  .confirm-modal .modal-banner h2, .round-modal .modal-banner h2 { font-size: 20px; }
+  .llm-body, .round-body { padding: 12px 12px calc(12px + var(--safe-bottom)); gap: 10px; }
+  .round-modal .modal-banner h2 { font-size: 20px; }
   .lang-option { padding: 0.5rem; }
   .start-screen { padding: 10px 16px; }
   .start-screen::before { inset: 6px; border-radius: 18px; }

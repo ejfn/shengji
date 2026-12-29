@@ -1,6 +1,9 @@
 import { isTrump } from "../game/cardValue";
+import { t } from "../locales";
 import { Card, JokerType, TrumpInfo } from "../types";
 import { isRedSuit } from "../utils/suitHelpers";
+import { getSuitDisplayName } from "../utils/translationHelpers";
+import { escapeHtml } from "./escape";
 import { renderSuitIcon } from "./suits";
 
 export interface CardRenderOptions {
@@ -9,7 +12,17 @@ export interface CardRenderOptions {
   trumpInfo?: TrumpInfo;
   compact?: boolean;
   playable?: boolean;
+  interactive?: boolean;
   stackIndex?: number;
+}
+
+function getCardLabel(card: Card): string {
+  if (card.joker === JokerType.Big) return t("cards.bigJoker");
+  if (card.joker === JokerType.Small) return t("cards.smallJoker");
+  return t("cards.cardLabel", {
+    rank: card.rank,
+    suit: getSuitDisplayName(t, card.suit),
+  });
 }
 
 export function renderCardBack(compact = false, stackIndex = 0): string {
@@ -30,6 +43,7 @@ export function renderCard(card: Card, options: CardRenderOptions = {}): string 
   const red = card.joker ? card.joker === JokerType.Big : isRedSuit(card.suit);
   const rank = card.rank;
   const suit = renderSuitIcon(card.suit, card.joker);
+  const label = escapeHtml(getCardLabel(card));
   const jokerWord = `<span class="joker-word" aria-hidden="true"><i>J</i><i>O</i><i>K</i><i>E</i><i>R</i></span>`;
   const classes = [
     "card",
@@ -57,16 +71,22 @@ export function renderCard(card: Card, options: CardRenderOptions = {}): string 
       <span class="card-suit-small">${suit}</span>
     </span>
     <span class="card-suit">${suit}</span>
-    <span class="card-corner bottom">
+    <span class="card-corner bottom" aria-hidden="true">
       <span class="card-rank">${rank}</span>
       <span class="card-suit-small">${suit}</span>
     </span>`;
 
-  return `<button type="button" class="${classes}" data-card-id="${card.id}"${stackStyle} ${
-    options.playable ? "" : "tabindex=\"-1\""
-  } aria-label="${card.joker ? (card.joker === JokerType.Big ? "Big Joker" : "Small Joker") : ""}">
+  if (options.interactive) {
+    return `<button type="button" class="${classes}" data-card-id="${escapeHtml(card.id)}"${stackStyle}${
+      options.playable ? "" : ' tabindex="-1"'
+    } aria-pressed="${options.selected ? "true" : "false"}" aria-label="${label}">
+      ${face}
+    </button>`;
+  }
+
+  return `<div class="${classes}"${stackStyle} role="img" aria-label="${label}">
     ${face}
-  </button>`;
+  </div>`;
 }
 
 export function renderCardRow(

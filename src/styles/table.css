@@ -27,7 +27,6 @@
 .llm-pill {
   grid-column: 3;
   justify-self: end;
-  font-size: 0.72rem;
   border: 1px solid rgba(255,255,255,0.35);
   border-radius: 999px;
   padding: 0.24rem 0.55rem;
@@ -382,7 +381,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   flex: 0 0 auto;
-  width: 100%;
   height: 140px;
   padding: 24px 2px 8px;
   margin: 0 2px;
@@ -392,7 +390,7 @@
   z-index: 1;
   isolation: isolate;
   -webkit-overflow-scrolling: touch;
-  touch-action: none;
+  touch-action: pan-x;
   cursor: grab;
   user-select: none;
 }
@@ -464,6 +462,12 @@
 .btn.play.kitty {
   background: #2e7d32;
   border-color: rgba(76, 175, 80, 0.6);
+}
+.btn.play.kitty:disabled {
+  opacity: 1;
+  background: #4f7752;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .card {
@@ -651,7 +655,7 @@
   top: 0;
   left: 0;
   right: 0;
-  max-height: min(420px, calc(100vh - 160px));
+  max-height: min(420px, calc(100dvh - 160px));
   overflow: auto;
 }
 .deal-progress {
@@ -852,8 +856,8 @@
     --card-center-size: 1.15rem;
     --card-overlap: 28px;
   }
-  .game-shell { overflow: hidden; }
   .game-shell {
+    overflow: hidden;
     background:
       linear-gradient(var(--header), var(--header)) top / 100% calc(var(--safe-top) + 40px) no-repeat,
       var(--bg);
@@ -867,14 +871,25 @@
   .status-bar { margin: 2px 10px 0; }
   .status-row { min-height: 24px; padding: 0 10px 2px; }
   .phase-pill, .trump-chip strong { height: 24px; min-width: 48px; font-size: 12px; }
-  .team-card { padding: 3px 8px; }
-  .team-head { margin-bottom: 0; }
-  .team-stats, .points-bar { display: none; }
+  .team-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 8px;
+  }
+  .team-head { margin-bottom: 0; gap: 4px; }
+  .team-name { font-size: 13px; }
+  .team-stats { margin-bottom: 0; gap: 6px; }
+  .stat-label { font-size: 11px; }
+  .stat-value { font-size: 12px; }
+  .points-value { font-size: 13px; }
+  .points-bar { display: none; }
   .table { margin: 3px 10px 4px; padding: 4px 8px 4px; }
   .deal-slot { margin: 2px 10px 3px; }
   .deal-slot:has(.dealing-panel.expanded) { min-height: 58px; }
   .dealing-panel { padding: 6px 10px 8px; }
-  .dealing-panel.expanded { max-height: min(280px, calc(100vh - 90px)); }
+  .dealing-panel.expanded { max-height: min(280px, calc(100dvh - 90px)); }
   .seat.top { margin-top: 0; min-height: 46px; }
   .seat.bottom { min-height: 0; padding-top: 0; padding-bottom: 0; }
   .middle-row { min-height: 92px; }
@@ -927,7 +942,7 @@
   .played.right { right: 68px; }
 }
 
-@media (max-height: 900px) and (orientation: portrait) {
+@media (height <= 900px) and (orientation: portrait) {
   .status-bar { margin-top: 8px; }
   .seat.top { margin-top: 4px; min-height: 100px; }
   .seat.top .player-label { margin-bottom: 6px; }
@@ -962,11 +977,34 @@
   .play-area { z-index: 13; --stack-extra: 40px; }
 }
 
-@media (orientation: portrait) and (min-height: 901px) {
+@media (orientation: portrait) and (height > 900px) {
   .played.top { top: 8px; }
   .played {
     --played-card-h: calc(var(--card-h) * 0.86);
     --played-card-w: calc(var(--card-h) * 0.86 * var(--card-w) / var(--card-h));
+  }
+  .played.left.long,
+  .played.right.long {
+    transform: none;
+  }
+  .played.left.long {
+    top: calc(8px + (100cqh - var(--played-card-h) - 8px) / 3);
+  }
+  .played.right.long {
+    top: calc(8px + 2 * (100cqh - var(--played-card-h) - 8px) / 3);
+  }
+  .played.bottom.long {
+    top: calc(8px + 3 * (100cqh - var(--played-card-h) - 8px) / 3);
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+}
+
+@media (orientation: landscape) and (height > 540px) {
+  .played.top { top: 8px; }
+  .played {
+    --played-card-h: min(calc(var(--card-h) * 0.86), max(62px, calc(100cqh - 116px)));
+    --played-card-w: calc(var(--played-card-h) * var(--card-w) / var(--card-h));
   }
   .played.left.long,
   .played.right.long {

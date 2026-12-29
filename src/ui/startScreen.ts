@@ -18,8 +18,8 @@ export function renderStartScreen(hasSavedGame: boolean): string {
         </div>
       </div>
       <div class="start-lang lang-switch" role="group" aria-label="${t("menu.language")}">
-        <button type="button" class="lang-option ${lang === "zh" ? "active" : ""}" data-action="set-language" data-lang="zh">${t("language.chinese")}</button>
-        <button type="button" class="lang-option ${lang === "en" ? "active" : ""}" data-action="set-language" data-lang="en">${t("language.english")}</button>
+        <button type="button" class="lang-option ${lang === "zh" ? "active" : ""}" data-action="set-language" data-lang="zh" aria-pressed="${lang === "zh" ? "true" : "false"}">${t("language.chinese")}</button>
+        <button type="button" class="lang-option ${lang === "en" ? "active" : ""}" data-action="set-language" data-lang="en" aria-pressed="${lang === "en" ? "true" : "false"}">${t("language.english")}</button>
       </div>
     </div>
   </section>`;

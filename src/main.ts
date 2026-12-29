@@ -1,10 +1,15 @@
 import "./styles/main.css";
 import "./styles/table.css";
 import "./styles/animations.css";
-import { GameController } from "./app/gameController";
+import { GameController, type AppViewState } from "./app/gameController";
 import { changeLanguageCustom, getCurrentLanguage, initI18n, t } from "./locales";
+import { escapeHtml } from "./ui/escape";
 import { renderStartScreen } from "./ui/startScreen";
-import { declarationFromIndex, renderGameScreen } from "./ui/table";
+import {
+  findDeclarationOption,
+  renderGameScreen,
+  renderRoundModal,
+} from "./ui/table";
 import {
   createLLMSettingsDraft,
   readLLMSettingsDraftFromForm,
@@ -13,12 +18,16 @@ import {
   syncLLMSaveButtonLabel,
   type LLMSettingsDraft,
 } from "./ui/menu";
-import { Card } from "./types";
+import { Card, GamePhase } from "./types";
 
 const controller = new GameController();
 let llmOpen = false;
 let llmDraft: LLMSettingsDraft | null = null;
-let confirmNewGame = false;
+let llmSaving = false;
+let llmStatusText: string | null = null;
+let llmRenderRevision = 0;
+let lastModalKey = "";
+let lastAlertKey = "";
 let handDrag: {
   pointerId: number;
   startX: number;
@@ -26,9 +35,14 @@ let handDrag: {
   moved: boolean;
 } | null = null;
 let suppressCardClick = false;
+let suppressClickTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function boot(): Promise<void> {
   await initI18n();
+  const root = document.getElementById("app");
+  if (root) {
+    root.innerHTML = `<div id="screen-root" class="screen-root"></div><div id="modal-root"></div><div id="alert-root"></div>`;
+  }
   await controller.refreshSaveFlag();
   controller.subscribe(render);
   render();
@@ -43,11 +57,7 @@ async function boot(): Promise<void> {
 }
 
 function render(): void {
-  const root = document.getElementById("app");
-  if (!root) return;
   const view = controller.getViewState();
-  const handScroll = root.querySelector(".human-hand")?.scrollLeft ?? 0;
-
   const inGame = view.screen !== "start";
   document.documentElement.classList.toggle("in-game", inGame);
   document.body.classList.toggle("in-game", inGame);
@@ -58,52 +68,96 @@ function render(): void {
     themeColor.setAttribute("content", inGame ? "#0f3d24" : "#0B4619");
   }
 
-  if (llmOpen) {
-    llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft ?? createLLMSettingsDraft();
-  }
+  renderScreen(view);
+  renderModals(view);
+  renderAlert(view);
+}
+
+function renderScreen(view: AppViewState): void {
+  const screenRoot = document.getElementById("screen-root");
+  if (!screenRoot) return;
+  const handScroll = screenRoot.querySelector(".human-hand")?.scrollLeft ?? 0;
 
   if (view.screen === "start") {
-    root.innerHTML = `${renderStartScreen(view.hasSavedGame)}${
-      view.alert
-        ? `<div class="alert-banner"><span>${view.alert}</span><button type="button" data-action="dismiss-alert">✕</button></div>`
-        : ""
-    }`;
+    screenRoot.innerHTML = renderStartScreen(view.hasSavedGame);
   } else {
-    root.innerHTML = `${renderGameScreen(view)}${renderLLMSettings(
-      llmOpen,
-      llmDraft ?? createLLMSettingsDraft(),
-    )}${
-      confirmNewGame ? renderNewGameConfirm() : ""
-    }`;
-    const hand = root.querySelector(".human-hand");
+    screenRoot.innerHTML = renderGameScreen(view);
+    const hand = screenRoot.querySelector(".human-hand");
     if (hand) hand.scrollLeft = handScroll;
   }
 }
 
-function renderNewGameConfirm(): string {
-  return `<div class="overlay">
-    <div class="modal confirm-modal">
-      <header class="modal-banner">
-        <h2>${t("newGame.title", { ns: "modals" })}</h2>
-      </header>
-      <div class="confirm-body">
-        <p>${t("newGame.message", { ns: "modals" })}</p>
-        <p class="muted">${t("newGame.submessage", { ns: "modals" })}</p>
-        <div class="modal-actions">
-          <button type="button" class="btn ghost" data-action="cancel-new-game">${t("newGame.cancel", { ns: "modals" })}</button>
-          <button type="button" class="btn primary" data-action="confirm-new-game">${t("newGame.confirm", { ns: "modals" })}</button>
-        </div>
-      </div>
-    </div>
-  </div>`;
+function computeModalKey(view: AppViewState): string {
+  const lang = getCurrentLanguage();
+  const roundVisible =
+    view.screen !== "start" &&
+    view.showRoundComplete &&
+    Boolean(view.roundResult && view.gameState);
+  const roundKey = roundVisible
+    ? `round:1:${view.gameState?.roundNumber ?? 0}:${view.roundResult?.finalPoints ?? 0}:${view.roundResult?.gameOver ? 1 : 0}:${view.roundResult?.winningTeam ?? ""}`
+    : "round:0";
+  const llmKey =
+    view.screen !== "start" && llmOpen
+      ? `llm:1:${llmSaving ? 1 : 0}:${llmStatusText ?? ""}:${llmRenderRevision}`
+      : "llm:0";
+  return `${lang}|${roundKey}|${llmKey}`;
+}
+
+function renderModals(view: AppViewState): void {
+  const modalRoot = document.getElementById("modal-root");
+  if (!modalRoot) return;
+  const key = computeModalKey(view);
+  if (key === lastModalKey) return;
+  lastModalKey = key;
+
+  if (view.screen === "start") {
+    modalRoot.innerHTML = "";
+    return;
+  }
+
+  modalRoot.innerHTML = `${renderRoundModal(view)}${renderLLMSettings(
+    llmOpen,
+    llmDraft ?? createLLMSettingsDraft(),
+    { saving: llmSaving, statusText: llmStatusText },
+  )}`;
+}
+
+function renderAlert(view: AppViewState): void {
+  const alertRoot = document.getElementById("alert-root");
+  if (!alertRoot) return;
+  const key = `${getCurrentLanguage()}|${view.alert ?? ""}`;
+  if (key === lastAlertKey) return;
+  lastAlertKey = key;
+
+  alertRoot.innerHTML = view.alert
+    ? `<div class="alert-banner" role="alert"><span>${escapeHtml(view.alert)}</span><button type="button" data-action="dismiss-alert" aria-label="${escapeHtml(t("alert.dismiss"))}">✕</button></div>`
+    : "";
+}
+
+function autoSelectCustomModelRadio(target: EventTarget | null): void {
+  if (!(target instanceof HTMLInputElement) || target.id !== "llm-custom-model") return;
+  const customRadio = document.querySelector('input[name="llm-model-mode"][value="custom"]');
+  if (customRadio instanceof HTMLInputElement && !customRadio.checked) {
+    customRadio.checked = true;
+  }
+  llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
+}
+
+function clearSuppressClickTimer(): void {
+  if (suppressClickTimer) {
+    clearTimeout(suppressClickTimer);
+    suppressClickTimer = null;
+  }
 }
 
 function bindGlobalEvents(): void {
   document.addEventListener("pointerdown", (event) => {
-    const target = event.target as HTMLElement | null;
-    const hand = target?.closest<HTMLElement>(".human-hand");
-    if (!hand || event.button !== 0) return;
+    clearSuppressClickTimer();
     suppressCardClick = false;
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const hand = target?.closest<HTMLElement>(".human-hand");
+    if (!hand) return;
     handDrag = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -126,7 +180,14 @@ function bindGlobalEvents(): void {
 
   const endHandDrag = (event: PointerEvent) => {
     if (!handDrag || event.pointerId !== handDrag.pointerId) return;
-    if (handDrag.moved) suppressCardClick = true;
+    if (handDrag.moved) {
+      suppressCardClick = true;
+      clearSuppressClickTimer();
+      suppressClickTimer = setTimeout(() => {
+        suppressCardClick = false;
+        suppressClickTimer = null;
+      }, 0);
+    }
     document.querySelector(".human-hand")?.classList.remove("dragging");
     handDrag = null;
   };
@@ -134,9 +195,10 @@ function bindGlobalEvents(): void {
   document.addEventListener("pointercancel", endHandDrag);
 
   document.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement | null;
+    const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     if (suppressCardClick) {
+      clearSuppressClickTimer();
       suppressCardClick = false;
       event.preventDefault();
       event.stopPropagation();
@@ -159,39 +221,68 @@ function bindGlobalEvents(): void {
   });
 
   document.addEventListener("change", (event) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.dataset.action === "set-language") {
-      const value = (target as HTMLSelectElement).value;
-      if (value === "en" || value === "zh") {
-        void changeLanguageCustom(value).then(() => render());
-      }
-    }
+    const target = event.target instanceof Element ? event.target : null;
     if (target?.id === "llm-enabled" || target?.getAttribute("name") === "llm-model-mode") {
       llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
       syncLLMSaveButtonLabel();
     }
   });
 
+  document.addEventListener("focusin", (event) => {
+    autoSelectCustomModelRadio(event.target);
+  });
+
   document.addEventListener("input", (event) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.id === "llm-api-key" || target?.id === "llm-custom-model") {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.id === "llm-custom-model") {
+      autoSelectCustomModelRadio(target);
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.id === "llm-api-key") {
       llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
     }
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      llmOpen = false;
-      llmDraft = null;
-      confirmNewGame = false;
-      render();
+      if (llmOpen && !llmSaving) {
+        llmOpen = false;
+        llmDraft = null;
+        llmStatusText = null;
+        renderModals(controller.getViewState());
+      }
+      return;
     }
-    if (event.key === "Enter" || event.key === " ") {
-      const view = controller.getViewState();
-      if (view.screen === "game" && view.selectedCards.length > 0) {
-        event.preventDefault();
-        if (view.gameState?.gamePhase === "kittySwap") controller.handleKittySwap();
-        else controller.handlePlay();
+    if (event.key !== "Enter" && event.key !== " ") return;
+
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && target.matches('.dealing-panel[data-action="pause-dealing"]')) {
+      event.preventDefault();
+      controller.handlePauseDealing();
+      return;
+    }
+
+    const view = controller.getViewState();
+    if (llmOpen || view.showRoundComplete) return;
+    if (
+      target &&
+      target.closest("input, textarea, select, button, a, [contenteditable]")
+    ) {
+      return;
+    }
+
+    if (
+      view.screen === "game" &&
+      view.gameState &&
+      view.selectedCards.length > 0 &&
+      !view.isProcessingPlay &&
+      view.gameState.players[view.gameState.currentPlayerIndex]?.isHuman
+    ) {
+      event.preventDefault();
+      if (view.gameState.gamePhase === GamePhase.KittySwap) {
+        controller.handleKittySwap();
+      } else if (view.gameState.gamePhase === GamePhase.Playing) {
+        controller.handlePlay();
       }
     }
   });
@@ -200,27 +291,10 @@ function bindGlobalEvents(): void {
 async function handleAction(action: string, el: HTMLElement | null): Promise<void> {
   switch (action) {
     case "new-game":
-      if (controller.screen === "game") {
-        confirmNewGame = true;
-        render();
-      } else {
-        await controller.startNewGame();
-      }
-      break;
-    case "confirm-new-game":
-      confirmNewGame = false;
       await controller.startNewGame();
-      break;
-    case "cancel-new-game":
-      confirmNewGame = false;
-      render();
       break;
     case "load-game":
       await controller.loadSavedGame();
-      break;
-    case "toggle-language":
-      await changeLanguageCustom(getCurrentLanguage() === "en" ? "zh" : "en");
-      render();
       break;
     case "set-language": {
       const value = el?.dataset.lang;
@@ -233,22 +307,35 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
     case "open-llm":
       llmOpen = true;
       llmDraft = createLLMSettingsDraft();
-      render();
+      llmStatusText = null;
+      llmRenderRevision++;
+      renderModals(controller.getViewState());
       break;
     case "close-llm":
+      if (llmSaving) return;
       llmOpen = false;
       llmDraft = null;
-      render();
+      llmStatusText = null;
+      renderModals(controller.getViewState());
       break;
     case "save-llm": {
-      const status = document.getElementById("llm-status");
-      if (status) status.textContent = "…";
-      const result = await saveLLMSettingsFromForm();
-      if (status) status.textContent = result.message;
+      if (llmSaving) return;
+      llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft ?? createLLMSettingsDraft();
+      llmSaving = true;
+      llmStatusText = "…";
+      llmRenderRevision++;
+      renderModals(controller.getViewState());
+      const result = await saveLLMSettingsFromForm(llmDraft);
+      llmSaving = false;
       if (result.success) {
         llmOpen = false;
         llmDraft = null;
+        llmStatusText = null;
         render();
+      } else {
+        llmStatusText = result.message;
+        llmRenderRevision++;
+        renderModals(controller.getViewState());
       }
       break;
     }
@@ -265,9 +352,12 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       controller.handleContinueDealing();
       break;
     case "declare": {
-      const index = Number(el?.dataset.index ?? "-1");
       if (controller.gameState) {
-        const declaration = declarationFromIndex(controller.gameState, index);
+        const declaration = findDeclarationOption(
+          controller.gameState,
+          el?.dataset.declarationType ?? "",
+          el?.dataset.declarationSuit ?? "",
+        );
         if (declaration) controller.handleHumanDeclaration(declaration);
       }
       break;

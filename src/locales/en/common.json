@@ -25,6 +25,14 @@
     "clubs": "Clubs",
     "spades": "Spades"
   },
+  "cards": {
+    "bigJoker": "Big Joker",
+    "smallJoker": "Small Joker",
+    "cardLabel": "{{rank}} of {{suit}}"
+  },
+  "alert": {
+    "dismiss": "Dismiss alert"
+  },
   "language": {
     "shortCode": "简体中文",
     "english": "English",

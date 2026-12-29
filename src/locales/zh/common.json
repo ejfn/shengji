@@ -25,6 +25,14 @@
     "clubs": "梅花",
     "spades": "黑桃"
   },
+  "cards": {
+    "bigJoker": "大王",
+    "smallJoker": "小王",
+    "cardLabel": "{{suit}}{{rank}}"
+  },
+  "alert": {
+    "dismiss": "关闭提示"
+  },
   "language": {
     "shortCode": "Eng",
     "english": "English",

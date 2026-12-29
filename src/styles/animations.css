@@ -17,3 +17,11 @@
   0%, 100% { opacity: 0.35; transform: translateY(0); }
   50% { opacity: 1; transform: translateY(-1px); }
 }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .player-label, .trick-result, .dealing-panel {
+    transition: none;
+  }
+  .trick-result, .thinking i {
+    animation: none;
+  }
+}

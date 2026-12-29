@@ -26,6 +26,7 @@ import {
 } from "../utils/translationHelpers";
 import type { AppViewState } from "../app/gameController";
 import { renderCard, renderCardBack, renderCardRow } from "./cards";
+import { escapeHtml } from "./escape";
 
 export function renderGameScreen(view: AppViewState): string {
   const gameState = view.gameState;
@@ -33,11 +34,11 @@ export function renderGameScreen(view: AppViewState): string {
     return `<div class="loading">${t("loading")}</div>`;
   }
 
-  const tGame = tNs("game");
-  const tCommon = tNs("common");
-  const human = gameState.players.find((p) => p.isHuman)!;
+  const human = gameState.players.find((p) => p.isHuman);
+  if (!human) return "";
   const humanIndex = gameState.players.findIndex((p) => p.isHuman);
   const isHumanTurn = gameState.currentPlayerIndex === humanIndex;
+  const llmEnabled = isLLMEnabled();
   const canInteract =
     (gameState.gamePhase === GamePhase.Playing ||
       gameState.gamePhase === GamePhase.KittySwap) &&
@@ -49,10 +50,10 @@ export function renderGameScreen(view: AppViewState): string {
   return `<div class="game-shell">
     <header class="top-bar">
       <h1>${t("appTitle")}</h1>
-      <button type="button" class="llm-pill ${isLLMEnabled() ? "on" : ""}" data-action="open-llm" aria-label="${t("menu.llm")}" title="${
-        isLLMEnabled() ? t("menu.llmOn") : t("menu.llmOff")
-      }">${
-        isLLMEnabled() ? t("menu.pillLlm") : t("menu.pillAlgo")
+      <button type="button" class="llm-pill ${llmEnabled ? "on" : ""}" data-action="open-llm" aria-label="${escapeHtml(t("menu.llm"))}" title="${escapeHtml(
+        llmEnabled ? t("menu.llmOn") : t("menu.llmOff"),
+      )}">${
+        llmEnabled ? t("menu.pillLlm") : t("menu.pillAlgo")
       }</button>
     </header>
     ${renderStatus(gameState)}
@@ -63,20 +64,14 @@ export function renderGameScreen(view: AppViewState): string {
     }
     <section class="table">
       ${renderTrickResult(view, gameState)}
-      ${renderSeat(gameState, PlayerId.Bot2, "top", view)}
+      ${renderSeat(gameState, PlayerId.Bot2, "top", view, llmEnabled)}
       <div class="middle-row">
-        ${renderSeat(gameState, PlayerId.Bot3, "left", view)}
+        ${renderSeat(gameState, PlayerId.Bot3, "left", view, llmEnabled)}
         ${renderPlayArea(gameState, view)}
-        ${renderSeat(gameState, PlayerId.Bot1, "right", view)}
+        ${renderSeat(gameState, PlayerId.Bot1, "right", view, llmEnabled)}
       </div>
       ${renderHuman(gameState, human, view, canInteract, isValidPlay)}
     </section>
-    ${
-      view.showRoundComplete && view.roundResult
-        ? renderRoundModal(gameState, view.roundResult, human.team)
-        : ""
-    }
-    ${view.alert ? `<div class="alert-banner"><span>${escapeHtml(view.alert)}</span><button type="button" data-action="dismiss-alert">✕</button></div>` : ""}
   </div>`;
 }
 
@@ -144,24 +139,27 @@ function renderSeat(
   playerId: PlayerId,
   position: "top" | "left" | "right",
   view: AppViewState,
+  llmEnabled: boolean,
 ): string {
-  const player = gameState.players.find((p) => p.id === playerId)!;
-  const team = gameState.teams.find((item) => item.id === player.team)!;
+  const player = gameState.players.find((p) => p.id === playerId);
+  if (!player) return "";
+  const team = gameState.teams.find((item) => item.id === player.team);
+  if (!team) return "";
   const index = gameState.players.findIndex((p) => p.id === playerId);
   const thinking =
     view.waitingForAI &&
     view.waitingPlayerId === playerId &&
     !view.showTrickResult;
   const count = Math.min(10, player.hand.length);
-  const backs = Array.from({ length: count }, (_, index) =>
-    renderCardBack(true, index),
+  const backs = Array.from({ length: count }, (_, stackIndex) =>
+    renderCardBack(true, stackIndex),
   ).join("");
   return `<div class="seat ${position}">
     <div class="player-label ${team.isDefending ? "team-a" : "team-b"} ${
       gameState.currentPlayerIndex === index ? "active" : ""
     }">
       ${gameState.roundStartingPlayerIndex === index ? "👑 " : ""}${getPlayerDisplayName(tNs("common"), player)}
-      ${thinking ? `<span class="thinking ${isLLMEnabled() ? "llm" : ""}" aria-hidden="true"><i></i><i></i><i></i></span>` : ""}
+      ${thinking ? `<span class="thinking ${llmEnabled ? "llm" : ""}" aria-hidden="true"><i></i><i></i><i></i></span>` : ""}
     </div>
     <div class="bot-hand ${position}">${backs}</div>
   </div>`;
@@ -221,7 +219,8 @@ function renderHuman(
 ): string {
   const tCommon = tNs("common");
   const tGame = tNs("game");
-  const team = gameState.teams.find((item) => item.id === human.team)!;
+  const team = gameState.teams.find((item) => item.id === human.team);
+  if (!team) return "";
   const selected = new Set(view.selectedCards.map((card) => card.id));
   const hand = sortCards(human.hand, gameState.trumpInfo);
   const humanIndex = gameState.players.findIndex((p) => p.isHuman);
@@ -265,6 +264,7 @@ function renderHuman(
               selected: selected.has(card.id),
               trumpInfo: gameState.trumpInfo,
               playable: canSelect,
+              interactive: true,
               stackIndex: index,
             }),
           )
@@ -304,7 +304,7 @@ function renderDealingPanel(gameState: GameState, view: AppViewState): string {
   const pct = progress.total ? (progress.current / progress.total) * 100 : 0;
 
   return `<section class="dealing-panel ${expanded ? "expanded" : ""}"${
-    expanded ? "" : ` data-action="pause-dealing"`
+    expanded ? "" : ` role="button" tabindex="0" data-action="pause-dealing"`
   }>
     <div class="deal-progress"><span style="width:${pct}%"></span></div>
     <p>${tGame("actions.dealingProgress", {
@@ -359,8 +359,8 @@ function renderDealingPanel(gameState: GameState, view: AppViewState): string {
                 options.length
                   ? options
                       .map(
-                        (option, index) =>
-                          `<button type="button" class="declare-btn" data-action="declare" data-index="${index}">
+                        (option) =>
+                          `<button type="button" class="declare-btn" data-action="declare" data-declaration-type="${option.type}" data-declaration-suit="${option.suit}">
                             <strong>${declarationMarkup(option.type, option.suit)}</strong>
                             <span>${declarationDescription(option.type)}</span>
                           </button>`,
@@ -385,11 +385,15 @@ function renderDealingPanel(gameState: GameState, view: AppViewState): string {
   </section>`;
 }
 
-function renderRoundModal(
-  gameState: GameState,
-  roundResult: RoundResult,
-  humanTeamId: TeamId,
-): string {
+export function renderRoundModal(view: AppViewState): string {
+  if (!view.showRoundComplete || !view.roundResult || !view.gameState) {
+    return "";
+  }
+  const gameState = view.gameState;
+  const roundResult = view.roundResult;
+  const human = gameState.players.find((p) => p.isHuman);
+  if (!human) return "";
+  const humanTeamId: TeamId = human.team;
   const tModals = tNs("modals");
   const kitty = sortCards(gameState.kittyCards, gameState.trumpInfo);
   const gameOver = roundResult.gameOver;
@@ -400,8 +404,13 @@ function renderRoundModal(
       : tModals("gameOver.loss.title")
     : tModals("roundComplete.title");
   const tone = gameOver ? (humanWon ? "win" : "loss") : "";
+  const buttonLabel = gameOver
+    ? humanWon
+      ? tModals("gameOver.win.newGame")
+      : tModals("gameOver.loss.newGame")
+    : tModals("roundComplete.nextRound");
   return `<div class="overlay">
-    <div class="modal round-modal ${tone}">
+    <div class="modal round-modal ${tone}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
       <header class="modal-banner">
         <h2>${title}</h2>
       </header>
@@ -420,9 +429,7 @@ function renderRoundModal(
         }
         <button type="button" class="btn primary" data-action="${
           gameOver ? "new-game" : "next-round"
-        }">${
-          gameOver ? tModals("gameOver.win.newGame") : tModals("roundComplete.nextRound")
-        }</button>
+        }">${buttonLabel}</button>
       </div>
     </div>
   </div>`;
@@ -509,16 +516,12 @@ function declarationMarkup(type: DeclarationType, suit: Suit): string {
   return `<span class="suit-mark">${declarationLabel(type, suit)}</span>`;
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
-export function declarationFromIndex(
+export function findDeclarationOption(
   gameState: GameState,
-  index: number,
+  type: string,
+  suit: string,
 ): DeclarationOpportunity | undefined {
-  return getPlayerDeclarationOptions(gameState, PlayerId.Human)[index];
+  return getPlayerDeclarationOptions(gameState, PlayerId.Human).find(
+    (option) => option.type === type && option.suit === suit,
+  );
 }
