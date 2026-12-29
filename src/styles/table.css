@@ -197,6 +197,7 @@
   flex: 1 1 auto;
   width: 100%;
   min-height: 220px;
+  position: relative;
 }
 .seat.left, .seat.right {
   width: 100px;
@@ -217,7 +218,7 @@
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(0,0,0,0.1);
   position: relative;
-  z-index: 8;
+  z-index: 12;
 }
 .seat.top .player-label,
 .seat.left .player-label,
@@ -299,62 +300,68 @@
 }
 
 .play-area {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 10;
   min-width: 0;
+  pointer-events: none;
 }
 .play-mid {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex: 1;
-  position: relative;
-  min-width: 0;
+  position: absolute;
+  inset: 0;
 }
 .played {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: absolute;
+  width: max-content;
+  height: auto;
+  --played-card-w: calc(var(--card-w) * 0.86);
+  --played-card-h: calc(var(--card-h) * 0.86);
 }
-.played.top, .played.bottom {
-  width: 100%;
-  height: 120px;
+.played.top {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.played.bottom {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
 }
 .played.left, .played.right {
-  position: absolute;
   top: 50%;
   width: max-content;
-  height: 120px;
   transform: translateY(-50%);
 }
 .played.left {
-  left: 0;
+  left: 88px;
   justify-content: flex-start;
+  z-index: 2;
 }
 .played.right {
-  right: 0;
+  right: 88px;
   justify-content: flex-end;
+  z-index: 3;
 }
-.played.left.long { transform: translateY(calc(-50% - 28px)); }
-.played.right.long { transform: translateY(calc(-50% + 28px)); }
+.played.left.long { transform: translateY(-96%); }
+.played.right.long { transform: translateY(-4%); }
 .play-center { display: none; }
 .played-card { display: flex; }
 .played .played-card + .played-card {
-  margin-left: calc(var(--played-overlap, 28px) * -1);
+  margin-left: calc((var(--played-card-w) - var(--played-step, 20px)) * -1);
 }
 .played .card {
-  width: calc(var(--card-w) * 0.75);
-  height: calc(var(--card-h) * 0.75);
+  width: var(--played-card-w);
+  height: var(--played-card-h);
 }
-.played.top .card { z-index: calc(100 + var(--i, 0)); }
-.played.left .card { z-index: calc(200 + var(--i, 0)); }
-.played.right .card { z-index: calc(300 + var(--i, 0)); }
-.played.bottom .card { z-index: calc(400 + var(--i, 0)); }
+.played.top .card { z-index: calc(1 + var(--i, 0)); }
+.played.left .card { z-index: calc(20 + var(--i, 0)); }
+.played.right .card { z-index: calc(40 + var(--i, 0)); }
+.played.bottom .card { z-index: calc(60 + var(--i, 0)); }
 .played.winning .card {
   outline: 2px solid #ffc107;
   background: rgba(255,255,255,0.95);
@@ -548,9 +555,9 @@
 .card.joker .card-suit { font-size: calc(var(--card-center-size) * 1.28); }
 .played .card:not(.joker) .card-suit { display: none; }
 .played .card.joker .card-suit { font-size: calc(var(--card-center-size) * 0.95); }
-.played .card-rank { font-size: calc(var(--card-rank-size) * 0.78); }
+.played .card-rank { font-size: calc(var(--card-rank-size) * 0.88); }
 .played .card-suit-small {
-  font-size: calc(var(--card-suit-size) * 0.78);
+  font-size: calc(var(--card-suit-size) * 0.88);
   margin-top: 0;
   line-height: 1;
 }
@@ -816,9 +823,21 @@
   .bot-hand.right .card-back { top: calc((var(--stack) - 1) * 6px); }
   .bot-hand.top .card-back { left: calc(var(--stack) * 7px); }
   .bot-hand .card-back { width: 26px; height: 36px; }
-  .played.top, .played.bottom, .played.left, .played.right { height: 64px; }
-  .played.left, .played.right { height: 64px; }
-  .played .played-card + .played-card { margin-left: -18px; }
+  .played.left { left: 80px; }
+  .played.right { right: 92px; }
+  .played.top,
+  .played.bottom {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+  .played.top { left: 39%; }
+  .played.bottom { left: 58.5%; }
+  .played.left.long,
+  .played.right.long { transform: translateY(-50%); }
+  .played .played-card + .played-card {
+    margin-left: calc((var(--played-card-w) - var(--played-step, 16px)) * -1);
+  }
   .seat.bottom .player-label { margin-bottom: 2px; }
   .thinking { top: -6px; right: -8px; padding: 2px 5px; gap: 2px; }
   .thinking i { width: 4px; height: 4px; }
@@ -837,12 +856,22 @@
 @media (max-width: 380px) {
   .seat.left, .seat.right { width: 78px; }
   .player-label { min-width: 64px; font-size: 12px; padding: 0 8px; }
+  .played.left { left: 78px; }
+  .played.right { right: 78px; }
+}
+
+@media (max-width: 364px) {
+  .played.left { left: 68px; }
+  .played.right { right: 68px; }
 }
 
 @media (max-height: 900px) and (orientation: portrait) {
   .status-bar { margin-top: 8px; }
-  .seat.top { margin-top: 4px; min-height: 92px; }
-  .middle-row { min-height: 168px; }
+  .seat.top { margin-top: 4px; min-height: 100px; }
+  .seat.top .player-label { margin-bottom: 6px; }
+  .bot-hand.top { margin-bottom: 4px; }
+  .played.top { top: 8px; }
+  .middle-row { min-height: 248px; }
   .table { padding-bottom: 8px; }
   .human-hand { height: 130px; padding: 22px 2px 6px; }
 }

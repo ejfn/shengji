@@ -185,10 +185,10 @@ function renderPlayArea(gameState: GameState, view: AppViewState): string {
   const pile = (playerId: PlayerId, position: string) => {
     const cards = bySeat(playerId);
     if (cards.length === 0) return `<div class="played ${position}"></div>`;
-    const overlap = cards.length >= 7 ? 36 : cards.length >= 5 ? 33 : cards.length >= 3 ? 30 : 28;
+    const step = cards.length >= 7 ? 16 : cards.length >= 5 ? 18 : 22;
     return `<div class="played ${position} ${
       playerId === winnerId ? "winning" : ""
-    }${cards.length >= 4 ? " long" : ""}" style="--played-overlap:${overlap}px">${renderCardRow(cards, {
+    }${cards.length >= 4 ? " long" : ""}" style="--played-step:${step}px">${renderCardRow(cards, {
       trumpInfo: gameState.trumpInfo,
       compact: true,
     })}</div>`;
