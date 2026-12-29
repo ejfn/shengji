@@ -53,6 +53,8 @@ function render(): void {
   const inGame = view.screen !== "start";
   document.documentElement.classList.toggle("in-game", inGame);
   document.body.classList.toggle("in-game", inGame);
+  document.documentElement.style.background = inGame ? "#f4f6f5" : "";
+  document.body.style.background = inGame ? "#f4f6f5" : "";
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) {
     themeColor.setAttribute("content", inGame ? "#0f3d24" : "#0B4619");
