@@ -180,9 +180,23 @@ describe("UI rendering helpers", () => {
       },
     );
     expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('id="llm-api-key" type="password" lang="en" placeholder="sk-or-v1-…"');
+    expect(html).toContain('autocapitalize="off" autocorrect="off" spellcheck="false"');
+    expect(html).toContain('aria-controls="llm-model-suggestions"');
+    expect(html).toContain('id="llm-model-suggestions" class="model-suggestions" role="listbox" hidden');
     expect(html).toContain('value="openai/gpt-test"');
     expect(html).toContain('value="key&quot;&gt;&lt;script&gt;"');
     expect(html).toContain("Error: &lt;b&gt;bad&lt;/b&gt; &amp; &quot;quote&quot;");
     expect(html).toContain('data-action="save-llm" disabled');
+  });
+
+  it("renders escaped model suggestion buttons with pick-model action", async () => {
+    const { renderModelSuggestions } = await import("../../src/ui/menu");
+    const html = renderModelSuggestions([
+      { id: `vendor/model-"x"`, name: `Model <b>One</b> & Two` },
+    ]);
+    expect(html).toContain('data-action="pick-model"');
+    expect(html).toContain('data-model-id="vendor/model-&quot;x&quot;"');
+    expect(html).toContain("Model &lt;b&gt;One&lt;/b&gt; &amp; Two");
   });
 });

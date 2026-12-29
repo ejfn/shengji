@@ -14,10 +14,16 @@ import {
   createLLMSettingsDraft,
   readLLMSettingsDraftFromForm,
   renderLLMSettings,
+  renderModelSuggestions,
   saveLLMSettingsFromForm,
   syncLLMSaveButtonLabel,
   type LLMSettingsDraft,
 } from "./ui/menu";
+import {
+  filterModelSuggestions,
+  getCachedOpenRouterModels,
+  loadOpenRouterModels,
+} from "./ui/modelCatalog";
 import { Card, GamePhase } from "./types";
 
 const controller = new GameController();
@@ -26,6 +32,8 @@ let llmDraft: LLMSettingsDraft | null = null;
 let llmSaving = false;
 let llmStatusText: string | null = null;
 let llmRenderRevision = 0;
+let lastPickedModelId: string | null = null;
+let suggestionsDismissed = false;
 let lastModalKey = "";
 let lastAlertKey = "";
 let handDrag: {
@@ -143,6 +151,42 @@ function autoSelectCustomModelRadio(target: EventTarget | null): void {
   llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
 }
 
+function updateModelSuggestions(forceHide = false): void {
+  const customInput = document.getElementById("llm-custom-model");
+  const listEl = document.getElementById("llm-model-suggestions");
+  if (!(customInput instanceof HTMLInputElement) || !(listEl instanceof HTMLElement)) {
+    return;
+  }
+  const query = customInput.value.trim();
+  if (forceHide || !llmOpen || suggestionsDismissed || query === lastPickedModelId) {
+    listEl.hidden = true;
+    listEl.innerHTML = "";
+    customInput.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const matches = filterModelSuggestions(getCachedOpenRouterModels(), query);
+  if (matches.length === 0) {
+    listEl.hidden = true;
+    listEl.innerHTML = "";
+    customInput.setAttribute("aria-expanded", "false");
+    return;
+  }
+  listEl.innerHTML = renderModelSuggestions(matches);
+  listEl.hidden = false;
+  customInput.setAttribute("aria-expanded", "true");
+}
+
+function ensureModelCatalogLoaded(): void {
+  const apiKeyInput = document.getElementById("llm-api-key");
+  const apiKey =
+    apiKeyInput instanceof HTMLInputElement
+      ? apiKeyInput.value
+      : llmDraft?.apiKey;
+  void loadOpenRouterModels(apiKey).then(() => {
+    if (llmOpen && !suggestionsDismissed) updateModelSuggestions();
+  });
+}
+
 function clearSuppressClickTimer(): void {
   if (suppressClickTimer) {
     clearTimeout(suppressClickTimer);
@@ -204,6 +248,10 @@ function bindGlobalEvents(): void {
       event.stopPropagation();
       return;
     }
+    if (llmOpen && !target.closest(".model-autocomplete")) {
+      suggestionsDismissed = true;
+      updateModelSuggestions(true);
+    }
     const actionEl = target.closest<HTMLElement>("[data-action]");
     const cardEl = target.closest<HTMLElement>("[data-card-id]");
 
@@ -229,13 +277,25 @@ function bindGlobalEvents(): void {
   });
 
   document.addEventListener("focusin", (event) => {
-    autoSelectCustomModelRadio(event.target);
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.id === "llm-custom-model") {
+      autoSelectCustomModelRadio(target);
+      suggestionsDismissed = false;
+      updateModelSuggestions();
+      ensureModelCatalogLoaded();
+    }
   });
 
   document.addEventListener("input", (event) => {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.id === "llm-custom-model") {
+      suggestionsDismissed = false;
+      if (target.value.trim() !== lastPickedModelId) {
+        lastPickedModelId = null;
+      }
       autoSelectCustomModelRadio(target);
+      updateModelSuggestions();
+      ensureModelCatalogLoaded();
       return;
     }
     if (target instanceof HTMLInputElement && target.id === "llm-api-key") {
@@ -245,11 +305,21 @@ function bindGlobalEvents(): void {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      if (llmOpen && !llmSaving) {
-        llmOpen = false;
-        llmDraft = null;
-        llmStatusText = null;
-        renderModals(controller.getViewState());
+      if (llmOpen) {
+        const listEl = document.getElementById("llm-model-suggestions");
+        if (listEl instanceof HTMLElement && !listEl.hidden) {
+          suggestionsDismissed = true;
+          updateModelSuggestions(true);
+          return;
+        }
+        if (!llmSaving) {
+          llmOpen = false;
+          llmDraft = null;
+          llmStatusText = null;
+          lastPickedModelId = null;
+          suggestionsDismissed = false;
+          renderModals(controller.getViewState());
+        }
       }
       return;
     }
@@ -308,16 +378,38 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
       llmOpen = true;
       llmDraft = createLLMSettingsDraft();
       llmStatusText = null;
+      lastPickedModelId = llmDraft.customModel.trim() || null;
+      suggestionsDismissed = false;
       llmRenderRevision++;
       renderModals(controller.getViewState());
+      ensureModelCatalogLoaded();
       break;
     case "close-llm":
       if (llmSaving) return;
       llmOpen = false;
       llmDraft = null;
       llmStatusText = null;
+      lastPickedModelId = null;
+      suggestionsDismissed = false;
       renderModals(controller.getViewState());
       break;
+    case "pick-model": {
+      const modelId = el?.dataset.modelId ?? "";
+      if (!modelId) return;
+      lastPickedModelId = modelId;
+      suggestionsDismissed = true;
+      const customInput = document.getElementById("llm-custom-model");
+      if (customInput instanceof HTMLInputElement) {
+        customInput.value = modelId;
+      }
+      const customRadio = document.querySelector('input[name="llm-model-mode"][value="custom"]');
+      if (customRadio instanceof HTMLInputElement && !customRadio.checked) {
+        customRadio.checked = true;
+      }
+      llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft;
+      updateModelSuggestions(true);
+      break;
+    }
     case "save-llm": {
       if (llmSaving) return;
       llmDraft = readLLMSettingsDraftFromForm() ?? llmDraft ?? createLLMSettingsDraft();
@@ -331,6 +423,8 @@ async function handleAction(action: string, el: HTMLElement | null): Promise<voi
         llmOpen = false;
         llmDraft = null;
         llmStatusText = null;
+        lastPickedModelId = null;
+        suggestionsDismissed = false;
         render();
       } else {
         llmStatusText = result.message;
