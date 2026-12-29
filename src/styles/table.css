@@ -198,6 +198,8 @@
   width: 100%;
   min-height: 220px;
   position: relative;
+  container-type: size;
+  container-name: trick;
 }
 .seat.left, .seat.right {
   width: 100px;
@@ -347,8 +349,8 @@
   justify-content: flex-end;
   z-index: 3;
 }
-.played.left.long { transform: translateY(-96%); }
-.played.right.long { transform: translateY(-4%); }
+.played.left.long { transform: translateY(max(-96%, -50cqh)); }
+.played.right.long { transform: translateY(min(-4%, calc(50cqh - 100%))); }
 .play-center { display: none; }
 .played-card { display: flex; }
 .played .played-card + .played-card {
@@ -871,7 +873,7 @@
   .seat.top .player-label { margin-bottom: 6px; }
   .bot-hand.top { margin-bottom: 4px; }
   .played.top { top: 8px; }
-  .middle-row { min-height: 248px; }
+  .middle-row { min-height: 0; }
   .table { padding-bottom: 8px; }
   .human-hand { height: 130px; padding: 22px 2px 6px; }
 }
