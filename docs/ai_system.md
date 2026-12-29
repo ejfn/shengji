@@ -1,6 +1,6 @@
 # AI System Guide
 
-*Related Documentation: [Game Rules](game_rules.md) | [AGENTS.md](../AGENTS.md)*
+*Related Documentation: [Game Rules](game_rules.md) | [Table Layout](table_layout.md) | [AGENTS.md](../AGENTS.md)*
 
 ## Overview
 

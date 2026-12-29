@@ -37,6 +37,7 @@ Open the Pages URL, or serve `dist/` after `npm run build`. Use **New Game** or 
 
 - [Game rules](docs/game_rules.md)
 - [AI system](docs/ai_system.md)
+- [Table layout](docs/table_layout.md)
 - [Agent notes](AGENTS.md)
 
 ## License
