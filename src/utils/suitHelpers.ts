@@ -17,7 +17,7 @@ export const isRedSuit = (suit: Suit): boolean =>
  */
 export const getSuitSymbol = (suit: Suit, joker?: JokerType): string => {
   if (joker) {
-    return "★";
+    return "🃏";
   }
 
   switch (suit) {

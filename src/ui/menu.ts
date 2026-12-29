@@ -50,11 +50,58 @@ export function renderMenu(open: boolean): string {
   </div>`;
 }
 
-export function renderLLMSettings(open: boolean): string {
-  if (!open) return "";
-  const tModals = tNs("modals");
+export interface LLMSettingsDraft {
+  enabled: boolean;
+  apiKey: string;
+  useCustomModel: boolean;
+  customModel: string;
+}
+
+export interface LLMSaveResult {
+  success: boolean;
+  message: string;
+}
+
+export function createLLMSettingsDraft(): LLMSettingsDraft {
   const config = getLLMConfig();
   const isDefault = isDefaultModelSelection(config.model);
+  return {
+    enabled: config.enabled,
+    apiKey: config.apiKey,
+    useCustomModel: !isDefault,
+    customModel: isDefault ? "" : config.model,
+  };
+}
+
+export function readLLMSettingsDraftFromForm(): LLMSettingsDraft | null {
+  const enabledInput = document.getElementById("llm-enabled") as HTMLInputElement | null;
+  if (!enabledInput) return null;
+  const apiKeyInput = document.getElementById("llm-api-key") as HTMLInputElement | null;
+  const customModelInput = document.getElementById("llm-custom-model") as HTMLInputElement | null;
+  const mode = (
+    document.querySelector('input[name="llm-model-mode"]:checked') as HTMLInputElement | null
+  )?.value;
+  return {
+    enabled: enabledInput.checked,
+    apiKey: apiKeyInput?.value ?? "",
+    useCustomModel: mode === "custom",
+    customModel: customModelInput?.value ?? "",
+  };
+}
+
+export function syncLLMSaveButtonLabel(): void {
+  const enabledInput = document.getElementById("llm-enabled") as HTMLInputElement | null;
+  const saveButton = document.querySelector<HTMLButtonElement>('[data-action="save-llm"]');
+  if (!enabledInput || !saveButton) return;
+  const tModals = tNs("modals");
+  saveButton.textContent = enabledInput.checked
+    ? tModals("aiConfig.buttons.verifyAndSave")
+    : tModals("aiConfig.buttons.save");
+}
+
+export function renderLLMSettings(open: boolean, draft: LLMSettingsDraft): string {
+  if (!open) return "";
+  const tModals = tNs("modals");
   return `<div class="overlay" data-action="close-llm">
     <div class="modal llm-modal" role="dialog" aria-label="${tModals("aiConfig.title")}" data-action="">
       <header class="menu-header">
@@ -63,62 +110,63 @@ export function renderLLMSettings(open: boolean): string {
       </header>
       <p class="muted">${tModals("aiConfig.subtitle")}</p>
       <label class="toggle">
-        <input type="checkbox" id="llm-enabled" ${config.enabled ? "checked" : ""} />
+        <input type="checkbox" id="llm-enabled" ${draft.enabled ? "checked" : ""} />
         <span>${tModals("aiConfig.modes.llm")}</span>
       </label>
       <label class="field">
         <span>${tModals("aiConfig.llm.apiKeyLabel")}</span>
-        <input id="llm-api-key" type="password" value="${escapeAttr(config.apiKey)}" autocomplete="off" />
+        <input id="llm-api-key" type="password" value="${escapeAttr(draft.apiKey)}" autocomplete="off" />
         <small>${tModals("aiConfig.llm.apiKeyHint")}</small>
       </label>
       <fieldset class="field">
         <legend>${tModals("aiConfig.llm.selectModelLabel")}</legend>
         <label><input type="radio" name="llm-model-mode" value="default" ${
-          isDefault ? "checked" : ""
+          draft.useCustomModel ? "" : "checked"
         } /> ${tModals("aiConfig.llm.defaultModelName", { modelName: DEFAULT_MODEL.displayName })}</label>
         <label><input type="radio" name="llm-model-mode" value="custom" ${
-          isDefault ? "" : "checked"
+          draft.useCustomModel ? "checked" : ""
         } /> ${tModals("aiConfig.llm.customModelName")}</label>
         <input id="llm-custom-model" type="text" placeholder="${tModals("aiConfig.llm.customModelPlaceholder")}" value="${
-          isDefault ? "" : escapeAttr(config.model)
+          draft.useCustomModel ? escapeAttr(draft.customModel) : ""
         }" />
       </fieldset>
-      <p id="llm-status" class="muted">${isLLMEnabled() ? "LLM active" : tModals("aiConfig.modes.algorithmic")}</p>
+      <p id="llm-status" class="muted">${
+        isLLMEnabled() ? tModals("aiConfig.modes.llm") : tModals("aiConfig.modes.algorithmic")
+      }</p>
       <div class="modal-actions">
         <button type="button" class="btn ghost" data-action="close-llm">${tModals("aiConfig.buttons.cancel")}</button>
-        <button type="button" class="btn primary" data-action="save-llm">${tModals("aiConfig.buttons.verifyAndSave")}</button>
+        <button type="button" class="btn primary" data-action="save-llm">${
+          draft.enabled
+            ? tModals("aiConfig.buttons.verifyAndSave")
+            : tModals("aiConfig.buttons.save")
+        }</button>
       </div>
     </div>
   </div>`;
 }
 
-export async function saveLLMSettingsFromForm(): Promise<string> {
+export async function saveLLMSettingsFromForm(): Promise<LLMSaveResult> {
   const tModals = tNs("modals");
-  const enabled = (document.getElementById("llm-enabled") as HTMLInputElement | null)
-    ?.checked;
-  const apiKey =
-    (document.getElementById("llm-api-key") as HTMLInputElement | null)?.value.trim() ??
-    "";
-  const mode = (
-    document.querySelector('input[name="llm-model-mode"]:checked') as HTMLInputElement | null
-  )?.value;
-  const customModel =
-    (document.getElementById("llm-custom-model") as HTMLInputElement | null)?.value.trim() ??
-    "";
-
-  if (enabled && !apiKey) {
-    return tModals("aiConfig.llm.enterKeyError");
+  const draft = readLLMSettingsDraftFromForm();
+  if (!draft) {
+    return { success: false, message: tModals("aiConfig.llm.enterKeyError") };
   }
-  if (enabled && mode === "custom" && !isValidOpenRouterModelId(customModel)) {
-    return tModals("aiConfig.llm.customModelError");
+  const apiKey = draft.apiKey.trim();
+  const customModel = draft.customModel.trim();
+
+  if (draft.enabled && !apiKey) {
+    return { success: false, message: tModals("aiConfig.llm.enterKeyError") };
+  }
+  if (draft.enabled && draft.useCustomModel && !isValidOpenRouterModelId(customModel)) {
+    return { success: false, message: tModals("aiConfig.llm.customModelError") };
   }
 
   const next: LLMConfig = {
     ...DEFAULT_LLM_CONFIG,
     ...getLLMConfig(),
-    enabled: Boolean(enabled),
+    enabled: draft.enabled,
     apiKey,
-    model: mode === "custom" ? customModel : "default",
+    model: draft.useCustomModel ? customModel : "default",
   };
 
   if (next.enabled) {
@@ -128,14 +176,22 @@ export async function saveLLMSettingsFromForm(): Promise<string> {
       next.apiUrl,
     );
     if (!result.success) {
-      return tModals("aiConfig.llm.connectionError", { error: result.message });
+      return {
+        success: false,
+        message: tModals("aiConfig.llm.connectionError", { error: result.message }),
+      };
     }
+    saveLLMConfig(next);
+    return {
+      success: true,
+      message: tModals("aiConfig.llm.connectedMsg", {
+        modelName: resolveOpenRouterModelId(next.model),
+      }),
+    };
   }
 
   saveLLMConfig(next);
-  return tModals("aiConfig.llm.connectedMsg", {
-    modelName: resolveOpenRouterModelId(next.model),
-  });
+  return { success: true, message: tModals("aiConfig.modes.algorithmic") };
 }
 
 function escapeAttr(value: string): string {

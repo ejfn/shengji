@@ -24,6 +24,10 @@ html, body, #app {
   height: 100%;
   background: var(--felt);
 }
+body.in-game,
+body.in-game #app {
+  background: var(--bg);
+}
 body {
   font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
   background: var(--felt);
@@ -268,6 +272,13 @@ button { cursor: pointer; }
   width: 100%;
   height: 100%;
   fill: currentColor;
+}
+.suit-icon.suit-joker {
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1em;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 .start-actions { flex-direction: column; }
 .start-actions .btn {
