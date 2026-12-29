@@ -10,6 +10,7 @@ import { tNs } from "../locales";
 import type { LLMConfig } from "../ai/llm/llmConfig";
 import { DEFAULT_LLM_CONFIG, saveLLMConfig } from "../ai/llm/llmConfig";
 import { escapeHtml } from "./escape";
+import type { OpenRouterModelSuggestion } from "./modelCatalog";
 
 export interface LLMSettingsDraft {
   enabled: boolean;
@@ -26,6 +27,20 @@ export interface LLMModalState {
 export interface LLMSaveResult {
   success: boolean;
   message: string;
+}
+
+export function renderModelSuggestions(
+  suggestions: OpenRouterModelSuggestion[],
+): string {
+  return suggestions
+    .map(
+      (item) =>
+        `<button type="button" class="model-suggestion" role="option" data-action="pick-model" data-model-id="${escapeHtml(item.id)}">
+          <span class="model-suggestion-name">${escapeHtml(item.name)}</span>
+          <span class="model-suggestion-id">${escapeHtml(item.id)}</span>
+        </button>`,
+    )
+    .join("");
 }
 
 export function createLLMSettingsDraft(): LLMSettingsDraft {
@@ -93,7 +108,7 @@ export function renderLLMSettings(
         </label>
         <label class="field">
           <span>${tModals("aiConfig.llm.apiKeyLabel")}</span>
-          <input id="llm-api-key" type="password" value="${escapeHtml(draft.apiKey)}" autocomplete="off" />
+          <input id="llm-api-key" type="password" lang="en" placeholder="sk-or-v1-…" value="${escapeHtml(draft.apiKey)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
           <small>${tModals("aiConfig.llm.apiKeyHint")}</small>
         </label>
         <fieldset class="field model-picks">
@@ -104,7 +119,10 @@ export function renderLLMSettings(
           <label><input type="radio" name="llm-model-mode" value="custom" ${
             draft.useCustomModel ? "checked" : ""
           } /> ${tModals("aiConfig.llm.customModelName")}</label>
-          <input id="llm-custom-model" type="text" placeholder="${escapeHtml(tModals("aiConfig.llm.customModelPlaceholder"))}" value="${escapeHtml(draft.customModel)}" />
+          <div class="model-autocomplete">
+            <input id="llm-custom-model" type="text" placeholder="${escapeHtml(tModals("aiConfig.llm.customModelPlaceholder"))}" value="${escapeHtml(draft.customModel)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="llm-model-suggestions" />
+            <div id="llm-model-suggestions" class="model-suggestions" role="listbox" hidden></div>
+          </div>
         </fieldset>
         <p id="llm-status" class="mode-chip ${llmActive ? "on" : ""}">${statusContent}</p>
         <div class="modal-actions">
