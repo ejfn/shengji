@@ -876,4 +876,29 @@
   .middle-row { min-height: 0; }
   .table { padding-bottom: 8px; }
   .human-hand { height: 130px; padding: 22px 2px 6px; }
+  .played {
+    --played-card-h: min(calc(var(--card-h) * 0.86), max(58px, calc(100cqh - 108px)));
+    --played-card-w: calc(var(--played-card-h) * var(--card-w) / var(--card-h));
+  }
+  .played.left.long,
+  .played.right.long {
+    transform: none;
+  }
+  .played.left.long {
+    top: calc(8px + (100cqh - var(--played-card-h) - 8px) / 3);
+  }
+  .played.right.long {
+    top: calc(8px + 2 * (100cqh - var(--played-card-h) - 8px) / 3);
+  }
+}
+
+@media (max-height: 780px) and (orientation: portrait) {
+  .status-bar { margin-top: 4px; }
+  .status-row { min-height: 30px; padding: 0 10px 6px; }
+  .team-card { padding: 6px 8px; }
+  .team-head { margin-bottom: 2px; }
+  .team-stats { margin-bottom: 2px; }
+  .points-bar { display: none; }
+  .seat.top { min-height: 92px; }
+  .table { margin-top: 3px; padding-top: 6px; }
 }
