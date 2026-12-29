@@ -757,13 +757,43 @@
   font-weight: 600;
 }
 .round-modal { text-align: center; }
-.round-modal p { font-size: 1.15rem; line-height: 1.45; }
+.round-modal .modal-banner { justify-content: center; }
+.round-body { align-items: center; }
+.round-message {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.45;
+  color: #1b2418;
+}
+.kitty-tray {
+  width: 100%;
+  padding: 0.7rem 0.45rem 0.55rem;
+  background: var(--felt);
+  border: 3px solid var(--felt-border);
+  border-radius: 12px;
+}
+.kitty-bonus {
+  margin: 0;
+  min-height: 32px;
+  padding: 0.28rem 0.75rem;
+  border-radius: 16px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #2e7d32;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.round-modal.win .modal-banner h2 { color: #f0d56a; }
+.round-modal.win .btn.primary {
+  background: linear-gradient(#e6cb62, #c9a62e);
+  color: #1b2418;
+}
 .kitty-row {
   display: flex;
   justify-content: center;
   align-items: flex-end;
   flex-wrap: nowrap;
-  margin: 0.8rem 0;
+  margin: 0;
 }
 .kitty-row .played-card {
   position: relative;

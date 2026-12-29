@@ -399,24 +399,31 @@ function renderRoundModal(
       ? tModals("gameOver.win.title")
       : tModals("gameOver.loss.title")
     : tModals("roundComplete.title");
+  const tone = gameOver ? (humanWon ? "win" : "loss") : "";
   return `<div class="overlay">
-    <div class="modal round-modal">
-      <h2>${title}</h2>
-      <p>${escapeHtml(roundMessage(roundResult))}</p>
-      <div class="kitty-row">${renderCardRow(kitty, {
-        trumpInfo: gameState.trumpInfo,
-        compact: true,
-      })}</div>
-      ${
-        roundResult.kittyBonus
-          ? `<p>${tModals("roundResult.kittyBonus", roundResult.kittyBonus)}</p>`
-          : ""
-      }
-      <button type="button" class="btn primary" data-action="${
-        gameOver ? "new-game" : "next-round"
-      }">${
-        gameOver ? tModals("gameOver.win.newGame") : tModals("roundComplete.nextRound")
-      }</button>
+    <div class="modal round-modal ${tone}">
+      <header class="modal-banner">
+        <h2>${title}</h2>
+      </header>
+      <div class="round-body">
+        <p class="round-message">${escapeHtml(roundMessage(roundResult))}</p>
+        <div class="kitty-tray">
+          <div class="kitty-row">${renderCardRow(kitty, {
+            trumpInfo: gameState.trumpInfo,
+            compact: true,
+          })}</div>
+        </div>
+        ${
+          roundResult.kittyBonus
+            ? `<p class="kitty-bonus">${tModals("roundResult.kittyBonus", roundResult.kittyBonus)}</p>`
+            : ""
+        }
+        <button type="button" class="btn primary" data-action="${
+          gameOver ? "new-game" : "next-round"
+        }">${
+          gameOver ? tModals("gameOver.win.newGame") : tModals("roundComplete.nextRound")
+        }</button>
+      </div>
     </div>
   </div>`;
 }

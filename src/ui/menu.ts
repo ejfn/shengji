@@ -64,42 +64,44 @@ export function renderLLMSettings(open: boolean, draft: LLMSettingsDraft): strin
   const tModals = tNs("modals");
   return `<div class="overlay" data-action="close-llm">
     <div class="modal llm-modal" role="dialog" aria-label="${tModals("aiConfig.title")}" data-action="">
-      <header class="menu-header">
+      <header class="modal-banner">
         <h2>${tModals("aiConfig.title")}</h2>
-        <button type="button" class="icon-btn" data-action="close-llm">✕</button>
+        <button type="button" class="icon-btn modal-close" data-action="close-llm" aria-label="${tModals("aiConfig.buttons.cancel")}">✕</button>
       </header>
-      <p class="muted">${tModals("aiConfig.subtitle")}</p>
-      <label class="toggle">
-        <input type="checkbox" id="llm-enabled" ${draft.enabled ? "checked" : ""} />
-        <span>${tModals("aiConfig.modes.llm")}</span>
-      </label>
-      <label class="field">
-        <span>${tModals("aiConfig.llm.apiKeyLabel")}</span>
-        <input id="llm-api-key" type="password" value="${escapeAttr(draft.apiKey)}" autocomplete="off" />
-        <small>${tModals("aiConfig.llm.apiKeyHint")}</small>
-      </label>
-      <fieldset class="field">
-        <legend>${tModals("aiConfig.llm.selectModelLabel")}</legend>
-        <label><input type="radio" name="llm-model-mode" value="default" ${
-          draft.useCustomModel ? "" : "checked"
-        } /> ${tModals("aiConfig.llm.defaultModelName", { modelName: DEFAULT_MODEL.displayName })}</label>
-        <label><input type="radio" name="llm-model-mode" value="custom" ${
-          draft.useCustomModel ? "checked" : ""
-        } /> ${tModals("aiConfig.llm.customModelName")}</label>
-        <input id="llm-custom-model" type="text" placeholder="${tModals("aiConfig.llm.customModelPlaceholder")}" value="${
-          draft.useCustomModel ? escapeAttr(draft.customModel) : ""
-        }" />
-      </fieldset>
-      <p id="llm-status" class="muted">${
-        isLLMEnabled() ? tModals("aiConfig.modes.llm") : tModals("aiConfig.modes.algorithmic")
-      }</p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" data-action="close-llm">${tModals("aiConfig.buttons.cancel")}</button>
-        <button type="button" class="btn primary" data-action="save-llm">${
-          draft.enabled
-            ? tModals("aiConfig.buttons.verifyAndSave")
-            : tModals("aiConfig.buttons.save")
-        }</button>
+      <div class="llm-body">
+        <p class="modal-lead">${tModals("aiConfig.subtitle")}</p>
+        <label class="toggle">
+          <span>${tModals("aiConfig.modes.llm")}</span>
+          <input type="checkbox" id="llm-enabled" ${draft.enabled ? "checked" : ""} />
+        </label>
+        <label class="field">
+          <span>${tModals("aiConfig.llm.apiKeyLabel")}</span>
+          <input id="llm-api-key" type="password" value="${escapeAttr(draft.apiKey)}" autocomplete="off" />
+          <small>${tModals("aiConfig.llm.apiKeyHint")}</small>
+        </label>
+        <fieldset class="field model-picks">
+          <legend>${tModals("aiConfig.llm.selectModelLabel")}</legend>
+          <label><input type="radio" name="llm-model-mode" value="default" ${
+            draft.useCustomModel ? "" : "checked"
+          } /> ${tModals("aiConfig.llm.defaultModelName", { modelName: DEFAULT_MODEL.displayName })}</label>
+          <label><input type="radio" name="llm-model-mode" value="custom" ${
+            draft.useCustomModel ? "checked" : ""
+          } /> ${tModals("aiConfig.llm.customModelName")}</label>
+          <input id="llm-custom-model" type="text" placeholder="${tModals("aiConfig.llm.customModelPlaceholder")}" value="${
+            draft.useCustomModel ? escapeAttr(draft.customModel) : ""
+          }" />
+        </fieldset>
+        <p id="llm-status" class="mode-chip ${isLLMEnabled() ? "on" : ""}">${
+          isLLMEnabled() ? tModals("aiConfig.modes.llm") : tModals("aiConfig.modes.algorithmic")
+        }</p>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" data-action="close-llm">${tModals("aiConfig.buttons.cancel")}</button>
+          <button type="button" class="btn primary" data-action="save-llm">${
+            draft.enabled
+              ? tModals("aiConfig.buttons.verifyAndSave")
+              : tModals("aiConfig.buttons.save")
+          }</button>
+        </div>
       </div>
     </div>
   </div>`;
