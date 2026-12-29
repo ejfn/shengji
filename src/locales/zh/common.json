@@ -33,9 +33,7 @@
   "start": {
     "subtitle": "拖拉机 · 升级",
     "newGame": "新游戏",
-    "loadGame": "读取进度",
-    "noSave": "暂无存档",
-    "hint": "在 iPhone / iPad 上可添加到主屏幕，全屏打牌。"
+    "loadGame": "读取进度"
   },
   "menu": {
     "title": "菜单",
@@ -45,6 +43,10 @@
     "newGame": "新游戏",
     "home": "开始页面",
     "llm": "AI 设置",
+    "pillAlgo": "算法",
+    "pillLlm": "大模型",
+    "llmOff": "对手使用内置算法",
+    "llmOn": "对手使用大模型",
     "close": "关闭",
     "resume": "继续"
   },

@@ -11,7 +11,7 @@ It runs on phones, tablets, and desktop browsers, including iPhone/iPad Safari v
 - Full Tractor rules: dealing, trump declaration, kitty swap, tricks, tractors, throws, and scoring
 - Rule-based bots, with optional OpenRouter / Gemini LLM assistance
 - English and Simplified Chinese UI
-- Local save/load
+- Automatic local save, with Load Game on the start page
 - Responsive table layout for portrait, landscape, and desktop
 
 ## Develop
@@ -29,4 +29,4 @@ npm run build
 
 ## Play
 
-Open the Pages URL, or serve `dist/` after `npm run build`. Use **New Game** or **Load Game** on the start page. During a game, open the **☰** menu for language, AI settings, save, and navigation.
+Open the Pages URL, or serve `dist/` after `npm run build`. Use **New Game** or **Load Game** on the start page. During a game, open the **☰** menu for language, AI settings, and navigation. Games save automatically.

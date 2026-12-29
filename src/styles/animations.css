@@ -1,18 +1,11 @@
-.card, .btn, .player-label, .trick-result, .dealing-panel {
-  transition: transform 160ms ease, outline-color 160ms ease, background-color 160ms ease;
-}
-.played .card {
-  animation: deal-in 220ms ease;
+.btn, .player-label, .trick-result, .dealing-panel {
+  transition: outline-color 160ms ease, background-color 160ms ease;
 }
 .trick-result {
   animation: pop-in 180ms ease;
 }
 .thinking {
   animation: pulse 900ms ease-in-out infinite;
-}
-@keyframes deal-in {
-  from { transform: translateY(10px) scale(0.92); opacity: 0; }
-  to { transform: none; opacity: 1; }
 }
 @keyframes pop-in {
   from { transform: scale(0.9); opacity: 0; }

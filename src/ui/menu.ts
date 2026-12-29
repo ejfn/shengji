@@ -13,26 +13,39 @@ import { DEFAULT_LLM_CONFIG, saveLLMConfig } from "../ai/llm/llmConfig";
 export function renderMenu(open: boolean): string {
   if (!open) return "";
   const lang = getCurrentLanguage();
-  return `<div class="overlay" data-action="close-menu">
-    <aside class="menu-panel" role="dialog" aria-label="${t("menu.title")}">
+  return `<div class="overlay menu-overlay" data-action="close-menu">
+    <aside class="menu-panel" role="dialog" aria-label="${t("menu.title")}" data-action="">
       <header class="menu-header">
-        <h2>${t("menu.title")}</h2>
-        <button type="button" class="icon-btn" data-action="close-menu" aria-label="${t("menu.close")}">✕</button>
+        <div>
+          <p class="menu-kicker">${t("start.subtitle")}</p>
+          <h2>${t("menu.title")}</h2>
+        </div>
+        <button type="button" class="menu-close" data-action="close-menu" aria-label="${t("menu.close")}">✕</button>
       </header>
       <div class="menu-body">
-        <label class="field">
-          <span>${t("menu.language")}</span>
-          <select data-action="set-language">
-            <option value="en" ${lang === "en" ? "selected" : ""}>${t("language.english")}</option>
-            <option value="zh" ${lang === "zh" ? "selected" : ""}>${t("language.chinese")}</option>
-          </select>
-        </label>
-        <button type="button" class="btn" data-action="save-game">${t("menu.save")}</button>
-        <button type="button" class="btn" data-action="open-llm">${t("menu.llm")}</button>
-        <button type="button" class="btn" data-action="new-game">${t("menu.newGame")}</button>
-        <button type="button" class="btn ghost" data-action="go-home">${t("menu.home")}</button>
-        <button type="button" class="btn primary" data-action="close-menu">${t("menu.resume")}</button>
+        <section class="menu-section">
+          <p class="menu-label">${t("menu.language")}</p>
+          <div class="lang-switch" role="group" aria-label="${t("menu.language")}">
+            <button type="button" class="lang-option ${lang === "en" ? "active" : ""}" data-action="set-language" data-lang="en">${t("language.english")}</button>
+            <button type="button" class="lang-option ${lang === "zh" ? "active" : ""}" data-action="set-language" data-lang="zh">${t("language.chinese")}</button>
+          </div>
+        </section>
+        <section class="menu-section">
+          <button type="button" class="menu-row" data-action="open-llm">
+            <span>${t("menu.llm")}</span>
+            <span class="menu-row-hint">›</span>
+          </button>
+          <button type="button" class="menu-row" data-action="new-game">
+            <span>${t("menu.newGame")}</span>
+            <span class="menu-row-hint">›</span>
+          </button>
+          <button type="button" class="menu-row" data-action="go-home">
+            <span>${t("menu.home")}</span>
+            <span class="menu-row-hint">›</span>
+          </button>
+        </section>
       </div>
+      <button type="button" class="btn primary menu-resume" data-action="close-menu">${t("menu.resume")}</button>
     </aside>
   </div>`;
 }
@@ -43,7 +56,7 @@ export function renderLLMSettings(open: boolean): string {
   const config = getLLMConfig();
   const isDefault = isDefaultModelSelection(config.model);
   return `<div class="overlay" data-action="close-llm">
-    <div class="modal llm-modal" role="dialog" aria-label="${tModals("aiConfig.title")}">
+    <div class="modal llm-modal" role="dialog" aria-label="${tModals("aiConfig.title")}" data-action="">
       <header class="menu-header">
         <h2>${tModals("aiConfig.title")}</h2>
         <button type="button" class="icon-btn" data-action="close-llm">✕</button>
