@@ -31,7 +31,7 @@ import { initializeGame } from "../utils/gameInitialization";
 import { gameLogger } from "../utils/gameLogger";
 import {
   clearSavedGameState,
-  hasSavedGame,
+  getSavedGameMetadata,
   loadGameState,
   saveGameState,
 } from "../utils/gameStatePersistence";
@@ -56,7 +56,7 @@ export interface AppViewState {
   waitingForAI: boolean;
   waitingPlayerId: PlayerId | null;
   showTrickResult: boolean;
-  lastTrickWinnerId: PlayerId | "";
+  lastTrickWinnerId: PlayerId | null;
   lastTrickPoints: number;
   lastCompletedTrick: Trick | null;
   showRoundComplete: boolean;
@@ -76,6 +76,9 @@ export class GameController {
   private aiTimer: ReturnType<typeof setTimeout> | null = null;
   private trickTimer: ReturnType<typeof setTimeout> | null = null;
   private playTimer: ReturnType<typeof setTimeout> | null = null;
+  private roundEndTimer: ReturnType<typeof setTimeout> | null = null;
+  private resumeDealingTimer: ReturnType<typeof setTimeout> | null = null;
+  private sessionId = 0;
   private lastAiTurnKey = "";
   private pendingRoundState: GameState | null = null;
   private previousPhase: GamePhase | null = null;
@@ -88,7 +91,7 @@ export class GameController {
   waitingForAI = false;
   waitingPlayerId: PlayerId | null = null;
   showTrickResult = false;
-  lastTrickWinnerId: PlayerId | "" = "";
+  lastTrickWinnerId: PlayerId | null = null;
   lastTrickPoints = 0;
   lastCompletedTrick: Trick | null = null;
   showRoundComplete = false;
@@ -140,7 +143,9 @@ export class GameController {
   }
 
   async refreshSaveFlag(): Promise<void> {
-    this.hasSavedGame = await hasSavedGame();
+    const metadata = await getSavedGameMetadata();
+    this.hasSavedGame =
+      metadata !== null && metadata.gamePhase !== GamePhase.GameOver;
     this.emit();
   }
 
@@ -151,6 +156,7 @@ export class GameController {
   }
 
   async startNewGame(): Promise<void> {
+    this.sessionId++;
     this.stopTimers();
     await clearSavedGameState();
     this.resetTransient();
@@ -169,6 +175,8 @@ export class GameController {
       return false;
     }
 
+    this.sessionId++;
+    const session = this.sessionId;
     this.stopTimers();
     this.resetTransient();
     this.screen = "game";
@@ -188,8 +196,12 @@ export class GameController {
     this.emit();
 
     if (restored.gamePhase === GamePhase.RoundEnd) {
-      window.setTimeout(() => {
-        if (this.gameState) this.finishRound(this.gameState);
+      if (this.roundEndTimer) clearTimeout(this.roundEndTimer);
+      this.roundEndTimer = setTimeout(() => {
+        this.roundEndTimer = null;
+        if (session === this.sessionId && this.gameState) {
+          this.finishRound(this.gameState);
+        }
       }, TRICK_RESULT_DISPLAY_TIME + ROUND_COMPLETE_BUFFER);
     } else {
       this.afterStateChange();
@@ -281,7 +293,8 @@ export class GameController {
   }
 
   handleHumanDeclaration(declaration: DeclarationOpportunity): void {
-    if (!this.gameState) return;
+    if (!this.gameState || this.gameState.gamePhase !== GamePhase.Dealing) return;
+    const session = this.sessionId;
     this.shouldShowOpportunities = false;
     this.opportunityHash = "";
     this.gameState = makeTrumpDeclaration(this.gameState, PlayerId.Human, {
@@ -291,13 +304,23 @@ export class GameController {
       cards: declaration.cards,
     });
     this.emit();
-    window.setTimeout(() => this.resumeDealing(), 500);
+    if (this.resumeDealingTimer) clearTimeout(this.resumeDealingTimer);
+    this.resumeDealingTimer = setTimeout(() => {
+      this.resumeDealingTimer = null;
+      if (session === this.sessionId) this.resumeDealing();
+    }, 500);
   }
 
   handleContinueDealing(): void {
+    if (!this.gameState || this.gameState.gamePhase !== GamePhase.Dealing) return;
+    const session = this.sessionId;
     this.shouldShowOpportunities = false;
     this.emit();
-    window.setTimeout(() => this.resumeDealing(), 250);
+    if (this.resumeDealingTimer) clearTimeout(this.resumeDealingTimer);
+    this.resumeDealingTimer = setTimeout(() => {
+      this.resumeDealingTimer = null;
+      if (session === this.sessionId) this.resumeDealing();
+    }, 250);
   }
 
   handlePauseDealing(): void {
@@ -326,7 +349,7 @@ export class GameController {
     this.waitingForAI = false;
     this.waitingPlayerId = null;
     this.showTrickResult = false;
-    this.lastTrickWinnerId = "";
+    this.lastTrickWinnerId = null;
     this.lastTrickPoints = 0;
     this.lastCompletedTrick = null;
     this.showRoundComplete = false;
@@ -350,10 +373,14 @@ export class GameController {
     if (this.aiTimer) clearTimeout(this.aiTimer);
     if (this.trickTimer) clearTimeout(this.trickTimer);
     if (this.playTimer) clearTimeout(this.playTimer);
+    if (this.roundEndTimer) clearTimeout(this.roundEndTimer);
+    if (this.resumeDealingTimer) clearTimeout(this.resumeDealingTimer);
     this.dealingTimer = null;
     this.aiTimer = null;
     this.trickTimer = null;
     this.playTimer = null;
+    this.roundEndTimer = null;
+    this.resumeDealingTimer = null;
   }
 
   private afterStateChange(): void {
@@ -488,14 +515,11 @@ export class GameController {
         );
 
     for (const aiPlayer of aiPlayers) {
-      const aiOptions = getPlayerDeclarationOptions(
-        currentState,
-        aiPlayer.id as PlayerId,
-      );
+      const aiOptions = getPlayerDeclarationOptions(currentState, aiPlayer.id);
       if (aiOptions.length === 0) continue;
-      const decision = getAITrumpDeclaration(currentState, aiPlayer.id as PlayerId);
+      const decision = getAITrumpDeclaration(currentState, aiPlayer.id);
       if (decision.shouldDeclare && decision.declaration) {
-        const newState = makeTrumpDeclaration(currentState, aiPlayer.id as PlayerId, {
+        const newState = makeTrumpDeclaration(currentState, aiPlayer.id, {
           rank: currentState.trumpInfo.trumpRank,
           suit: decision.declaration.suit,
           type: decision.declaration.type,
@@ -560,6 +584,7 @@ export class GameController {
     if (!this.gameState) return;
     const currentPlayer = this.gameState.players[this.gameState.currentPlayerIndex];
     if (currentPlayer.isHuman) return;
+    const session = this.sessionId;
 
     try {
       if (this.gameState.gamePhase === GamePhase.KittySwap) {
@@ -567,6 +592,7 @@ export class GameController {
           this.gameState,
           currentPlayer.id,
         );
+        if (session !== this.sessionId || !this.gameState) return;
         if (selectedCards.length === 8) {
           this.gameState = putbackKittyCards(
             this.gameState,
@@ -583,6 +609,7 @@ export class GameController {
       }
 
       const { cards, error } = await getAIMoveWithErrorHandlingAsync(this.gameState);
+      if (session !== this.sessionId || !this.gameState) return;
       if (error || !cards || cards.length === 0) {
         throw new Error(error || "AI returned empty move");
       }
@@ -591,6 +618,7 @@ export class GameController {
       this.waitingPlayerId = null;
       this.emit();
     } catch (error) {
+      if (session !== this.sessionId || !this.gameState) return;
       this.waitingForAI = false;
       this.waitingPlayerId = null;
       this.alert = error instanceof Error ? error.message : String(error);
@@ -609,10 +637,13 @@ export class GameController {
           ...result.newState,
           gamePhase: GamePhase.RoundEnd,
         };
+        const session = this.sessionId;
         this.gameState = endingState;
         this.emit();
-        window.setTimeout(() => {
-          this.finishRound(endingState);
+        if (this.roundEndTimer) clearTimeout(this.roundEndTimer);
+        this.roundEndTimer = setTimeout(() => {
+          this.roundEndTimer = null;
+          if (session === this.sessionId) this.finishRound(endingState);
         }, TRICK_RESULT_DISPLAY_TIME + ROUND_COMPLETE_BUFFER);
       } else {
         this.gameState = result.newState;

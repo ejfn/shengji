@@ -9,12 +9,18 @@ import { testOpenRouterConnection } from "../ai/llm/llmAIClient";
 import { tNs } from "../locales";
 import type { LLMConfig } from "../ai/llm/llmConfig";
 import { DEFAULT_LLM_CONFIG, saveLLMConfig } from "../ai/llm/llmConfig";
+import { escapeHtml } from "./escape";
 
 export interface LLMSettingsDraft {
   enabled: boolean;
   apiKey: string;
   useCustomModel: boolean;
   customModel: string;
+}
+
+export interface LLMModalState {
+  saving: boolean;
+  statusText: string | null;
 }
 
 export interface LLMSaveResult {
@@ -34,39 +40,50 @@ export function createLLMSettingsDraft(): LLMSettingsDraft {
 }
 
 export function readLLMSettingsDraftFromForm(): LLMSettingsDraft | null {
-  const enabledInput = document.getElementById("llm-enabled") as HTMLInputElement | null;
-  if (!enabledInput) return null;
-  const apiKeyInput = document.getElementById("llm-api-key") as HTMLInputElement | null;
-  const customModelInput = document.getElementById("llm-custom-model") as HTMLInputElement | null;
-  const mode = (
-    document.querySelector('input[name="llm-model-mode"]:checked') as HTMLInputElement | null
-  )?.value;
+  const enabledInput = document.getElementById("llm-enabled");
+  if (!(enabledInput instanceof HTMLInputElement)) return null;
+  const apiKeyInput = document.getElementById("llm-api-key");
+  const customModelInput = document.getElementById("llm-custom-model");
+  const modeInput = document.querySelector('input[name="llm-model-mode"]:checked');
+  const mode = modeInput instanceof HTMLInputElement ? modeInput.value : undefined;
   return {
     enabled: enabledInput.checked,
-    apiKey: apiKeyInput?.value ?? "",
+    apiKey: apiKeyInput instanceof HTMLInputElement ? apiKeyInput.value : "",
     useCustomModel: mode === "custom",
-    customModel: customModelInput?.value ?? "",
+    customModel: customModelInput instanceof HTMLInputElement ? customModelInput.value : "",
   };
 }
 
 export function syncLLMSaveButtonLabel(): void {
-  const enabledInput = document.getElementById("llm-enabled") as HTMLInputElement | null;
+  const enabledInput = document.getElementById("llm-enabled");
   const saveButton = document.querySelector<HTMLButtonElement>('[data-action="save-llm"]');
-  if (!enabledInput || !saveButton) return;
+  if (!(enabledInput instanceof HTMLInputElement) || !saveButton) return;
   const tModals = tNs("modals");
   saveButton.textContent = enabledInput.checked
     ? tModals("aiConfig.buttons.verifyAndSave")
     : tModals("aiConfig.buttons.save");
 }
 
-export function renderLLMSettings(open: boolean, draft: LLMSettingsDraft): string {
+export function renderLLMSettings(
+  open: boolean,
+  draft: LLMSettingsDraft,
+  modalState?: LLMModalState,
+): string {
   if (!open) return "";
   const tModals = tNs("modals");
+  const llmActive = isLLMEnabled();
+  const saving = modalState?.saving === true;
+  const statusContent = modalState?.statusText
+    ? escapeHtml(modalState.statusText)
+    : llmActive
+      ? tModals("aiConfig.modes.llm")
+      : tModals("aiConfig.modes.algorithmic");
+
   return `<div class="overlay" data-action="close-llm">
-    <div class="modal llm-modal" role="dialog" aria-label="${tModals("aiConfig.title")}" data-action="">
+    <div class="modal llm-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(tModals("aiConfig.title"))}" data-action="">
       <header class="modal-banner">
         <h2>${tModals("aiConfig.title")}</h2>
-        <button type="button" class="icon-btn modal-close" data-action="close-llm" aria-label="${tModals("aiConfig.buttons.cancel")}">✕</button>
+        <button type="button" class="icon-btn modal-close" data-action="close-llm" aria-label="${escapeHtml(tModals("aiConfig.buttons.cancel"))}">✕</button>
       </header>
       <div class="llm-body">
         <p class="modal-lead">${tModals("aiConfig.subtitle")}</p>
@@ -76,7 +93,7 @@ export function renderLLMSettings(open: boolean, draft: LLMSettingsDraft): strin
         </label>
         <label class="field">
           <span>${tModals("aiConfig.llm.apiKeyLabel")}</span>
-          <input id="llm-api-key" type="password" value="${escapeAttr(draft.apiKey)}" autocomplete="off" />
+          <input id="llm-api-key" type="password" value="${escapeHtml(draft.apiKey)}" autocomplete="off" />
           <small>${tModals("aiConfig.llm.apiKeyHint")}</small>
         </label>
         <fieldset class="field model-picks">
@@ -87,16 +104,14 @@ export function renderLLMSettings(open: boolean, draft: LLMSettingsDraft): strin
           <label><input type="radio" name="llm-model-mode" value="custom" ${
             draft.useCustomModel ? "checked" : ""
           } /> ${tModals("aiConfig.llm.customModelName")}</label>
-          <input id="llm-custom-model" type="text" placeholder="${tModals("aiConfig.llm.customModelPlaceholder")}" value="${
-            draft.useCustomModel ? escapeAttr(draft.customModel) : ""
-          }" />
+          <input id="llm-custom-model" type="text" placeholder="${escapeHtml(tModals("aiConfig.llm.customModelPlaceholder"))}" value="${escapeHtml(draft.customModel)}" />
         </fieldset>
-        <p id="llm-status" class="mode-chip ${isLLMEnabled() ? "on" : ""}">${
-          isLLMEnabled() ? tModals("aiConfig.modes.llm") : tModals("aiConfig.modes.algorithmic")
-        }</p>
+        <p id="llm-status" class="mode-chip ${llmActive ? "on" : ""}">${statusContent}</p>
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-action="close-llm">${tModals("aiConfig.buttons.cancel")}</button>
-          <button type="button" class="btn primary" data-action="save-llm">${
+          <button type="button" class="btn primary" data-action="save-llm" ${
+            saving ? "disabled" : ""
+          }>${
             draft.enabled
               ? tModals("aiConfig.buttons.verifyAndSave")
               : tModals("aiConfig.buttons.save")
@@ -107,9 +122,11 @@ export function renderLLMSettings(open: boolean, draft: LLMSettingsDraft): strin
   </div>`;
 }
 
-export async function saveLLMSettingsFromForm(): Promise<LLMSaveResult> {
+export async function saveLLMSettingsFromForm(
+  explicitDraft?: LLMSettingsDraft,
+): Promise<LLMSaveResult> {
   const tModals = tNs("modals");
-  const draft = readLLMSettingsDraftFromForm();
+  const draft = explicitDraft ?? readLLMSettingsDraftFromForm();
   if (!draft) {
     return { success: false, message: tModals("aiConfig.llm.enterKeyError") };
   }
@@ -154,11 +171,4 @@ export async function saveLLMSettingsFromForm(): Promise<LLMSaveResult> {
 
   saveLLMConfig(next);
   return { success: true, message: tModals("aiConfig.modes.algorithmic") };
-}
-
-function escapeAttr(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;");
 }
