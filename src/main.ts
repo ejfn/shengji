@@ -82,13 +82,17 @@ function render(): void {
 
 function renderNewGameConfirm(): string {
   return `<div class="overlay">
-    <div class="modal">
-      <h2>${t("newGame.title", { ns: "modals" })}</h2>
-      <p>${t("newGame.message", { ns: "modals" })}</p>
-      <p class="muted">${t("newGame.submessage", { ns: "modals" })}</p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" data-action="cancel-new-game">${t("newGame.cancel", { ns: "modals" })}</button>
-        <button type="button" class="btn primary" data-action="confirm-new-game">${t("newGame.confirm", { ns: "modals" })}</button>
+    <div class="modal confirm-modal">
+      <header class="modal-banner">
+        <h2>${t("newGame.title", { ns: "modals" })}</h2>
+      </header>
+      <div class="confirm-body">
+        <p>${t("newGame.message", { ns: "modals" })}</p>
+        <p class="muted">${t("newGame.submessage", { ns: "modals" })}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" data-action="cancel-new-game">${t("newGame.cancel", { ns: "modals" })}</button>
+          <button type="button" class="btn primary" data-action="confirm-new-game">${t("newGame.confirm", { ns: "modals" })}</button>
+        </div>
       </div>
     </div>
   </div>`;
