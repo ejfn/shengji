@@ -16,7 +16,7 @@ This file provides guidance to coding agents when working with this repository.
 - [README.md](README.md) - Project overview, play URL, and replacement notice
 - [docs/game_rules.md](docs/game_rules.md) - Complete game rules and strategy
 - [docs/ai_system.md](docs/ai_system.md) - AI intelligence system documentation
-- [docs/table_layout.md](docs/table_layout.md) - Table layout and played-card styling rules
+- [docs/table_layout.md](docs/table_layout.md) - Table layout rules
 - [LICENSE](LICENSE) - All rights reserved
 
 The Expo/OTA versioning notes from the old mobile app were not carried over. This web app has no native runtime version or OTA channel.
@@ -62,7 +62,7 @@ enum PointPressure { LOW = 'low', MEDIUM = 'medium', HIGH = 'high' }
 - `src/ui/` - DOM rendering for the start screen, table, cards, and menu
 - `src/styles/` - Table and app CSS
 - `src/locales/` - i18n translation files (`en/`, `zh/`)
-- `docs/` - Game rules, AI design, and table layout docs
+- `docs/` - Game rules, AI design, and table layout rules
 
 #### Test directory structure (`__tests__/`)
 Most test directories mirror `src/`, but the following are intentional exceptions:
@@ -82,7 +82,7 @@ Never commit to `main`. Never commit unless the user explicitly asks.
 - Use a feature branch, open a PR, and let CI deploy Pages after merge
 - Keep UI languages limited to English and Simplified Chinese
 - Preserve the game algorithms, AI, scoring, and LLM prompt builders when changing the web UI
-- Follow [docs/table_layout.md](docs/table_layout.md) when changing table layout or played-card styling
+- Follow [docs/table_layout.md](docs/table_layout.md) when changing the table layout
 
 ## Testing
 
