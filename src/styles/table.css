@@ -423,12 +423,11 @@
   line-height: 1;
 }
 .human-hand .card:first-child { margin-left: 0; }
-.human-hand .card:not(:last-child):not(.selected) .card-suit { display: none; }
+.human-hand .card:not(:last-child):not(.selected):not(.joker) .card-suit { display: none; }
 .human-hand .card.selected {
   transform: translateY(-16px);
   outline: 2px solid #ffe082;
   box-shadow: 0 8px 14px rgba(0,0,0,0.28);
-  z-index: calc(100 + var(--i, 0));
 }
 .play-actions {
   height: 44px;
