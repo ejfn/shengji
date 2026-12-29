@@ -338,17 +338,17 @@
   transform: translateY(-50%);
 }
 .played.left {
-  left: 46px;
+  left: 88px;
   justify-content: flex-start;
   z-index: 2;
 }
 .played.right {
-  right: 46px;
+  right: 88px;
   justify-content: flex-end;
   z-index: 3;
 }
-.played.left.long { transform: translateY(-78%); }
-.played.right.long { transform: translateY(-22%); }
+.played.left.long { transform: translateY(-96%); }
+.played.right.long { transform: translateY(-4%); }
 .play-center { display: none; }
 .played-card { display: flex; }
 .played .played-card + .played-card {
@@ -823,16 +823,16 @@
   .bot-hand.right .card-back { top: calc((var(--stack) - 1) * 6px); }
   .bot-hand.top .card-back { left: calc(var(--stack) * 7px); }
   .bot-hand .card-back { width: 26px; height: 36px; }
-  .played.left { left: 8px; }
-  .played.right { right: 8px; }
+  .played.left { left: 80px; }
+  .played.right { right: 92px; }
   .played.top,
   .played.bottom {
     top: 50%;
     bottom: auto;
     transform: translate(-50%, -50%);
   }
-  .played.top { left: 38%; }
-  .played.bottom { left: 62%; }
+  .played.top { left: 39%; }
+  .played.bottom { left: 58.5%; }
   .played.left.long,
   .played.right.long { transform: translateY(-50%); }
   .played .played-card + .played-card {
@@ -856,11 +856,21 @@
 @media (max-width: 380px) {
   .seat.left, .seat.right { width: 78px; }
   .player-label { min-width: 64px; font-size: 12px; padding: 0 8px; }
+  .played.left { left: 78px; }
+  .played.right { right: 78px; }
+}
+
+@media (max-width: 364px) {
+  .played.left { left: 68px; }
+  .played.right { right: 68px; }
 }
 
 @media (max-height: 900px) and (orientation: portrait) {
   .status-bar { margin-top: 8px; }
-  .seat.top { margin-top: 4px; min-height: 92px; }
+  .seat.top { margin-top: 4px; min-height: 100px; }
+  .seat.top .player-label { margin-bottom: 6px; }
+  .bot-hand.top { margin-bottom: 4px; }
+  .played.top { top: 8px; }
   .middle-row { min-height: 248px; }
   .table { padding-bottom: 8px; }
   .human-hand { height: 130px; padding: 22px 2px 6px; }
