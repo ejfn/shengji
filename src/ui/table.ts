@@ -60,12 +60,12 @@ export function renderGameScreen(
       }</span>
     </header>
     ${renderStatus(gameState)}
+    ${
+      gameState.gamePhase === GamePhase.Dealing
+        ? `<div class="deal-slot">${renderDealingPanel(gameState, view)}</div>`
+        : ""
+    }
     <section class="table">
-      ${
-        gameState.gamePhase === GamePhase.Dealing
-          ? renderDealingPanel(gameState, view)
-          : ""
-      }
       ${renderTrickResult(view, gameState)}
       ${renderSeat(gameState, PlayerId.Bot2, "top", view)}
       <div class="middle-row">
