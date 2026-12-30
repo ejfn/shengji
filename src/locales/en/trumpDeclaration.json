@@ -1,8 +1,8 @@
 {
   "actions": {
-    "finalDeclaration": "Final Declaration Opportunity",
-    "finalDeclarationInfo": "Final Declaration Info",
-    "trumpDeclaration": "Declaration Opportunity"
+    "finalDeclaration": "Final Declaration",
+    "finalDeclarationInfo": "Final Declaration",
+    "trumpDeclaration": "Declare Trump"
   },
   "declarations": {
     "single": "Single",
@@ -11,12 +11,12 @@
     "bigJokers": "Big Jokers"
   },
   "messages": {
-    "currentDeclaration": "{{playerName}} declared: {{declaration}}",
+    "currentDeclaration": "{{playerName}} declared {{declaration}}",
     "trumpDeclarationLabel": "Declaration: {{declaration}} by {{playerName}}",
     "noDeclarations": "No declarations yet",
-    "noValidDeclarations": "No valid declarations available with current hand.",
-    "needMatchingCards": "Need matching trump rank cards or joker pairs",
-    "playWillBegin": "Play will begin with the current trump setting",
+    "noValidDeclarations": "No declarations available",
+    "needMatchingCards": "Need trump-rank cards or a joker pair",
+    "playWillBegin": "Play will begin with the current trump",
     "startPlaying": "Start Playing",
     "continue": "Continue"
   }
