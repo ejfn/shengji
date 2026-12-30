@@ -363,7 +363,6 @@
 .played.bottom .card { z-index: calc(60 + var(--i, 0)); }
 .played.winning .card {
   outline: 2px solid #ffc107;
-  background: rgba(255,255,255,0.95);
 }
 .play-empty {
   position: absolute;
@@ -483,7 +482,11 @@
   padding: 0;
   overflow: hidden;
 }
-.card.trump { background: #fffceb; border-color: var(--gold); }
+.card.trump {
+  background: #fff3c4;
+  border-color: var(--gold);
+  border-width: 1.5px;
+}
 .card.red { color: #d32f2f; }
 .card.black { color: #111; }
 .card.joker-big { color: #d32f2f; }
@@ -495,9 +498,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.88;
   letter-spacing: 0;
 }
 .joker-word i { font-style: normal; }
@@ -508,9 +511,9 @@
   bottom: 4px;
   transform: rotate(180deg);
 }
-.human-hand .joker-word { top: 3px; left: 2px; font-size: 0.74rem; }
+.human-hand .joker-word { top: 3px; left: 2px; font-size: 0.86rem; }
 .human-hand .joker-word.bottom { top: auto; left: auto; right: 2px; bottom: 3px; }
-.played .joker-word { top: 2px; left: 2px; font-size: 0.5rem; }
+.played .joker-word { top: 2px; left: 2px; font-size: 0.64rem; }
 .played .joker-word.bottom { top: auto; left: auto; right: 2px; bottom: 2px; }
 .card-corner {
   position: absolute;
@@ -568,7 +571,7 @@
 .suit-mark {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   font-size: var(--card-suit-size);
   font-weight: 700;
   line-height: 1;
@@ -578,6 +581,16 @@
   font-size: var(--card-rank-size);
 }
 .trump-chip .suit-mark { font-size: var(--card-suit-size); }
+.trump-chip strong.suit-red,
+.trump-chip .suit-hearts,
+.trump-chip .suit-diamonds {
+  color: #d32f2f;
+}
+.trump-chip strong.suit-black,
+.trump-chip .suit-spades,
+.trump-chip .suit-clubs {
+  color: #111111;
+}
 .card-back {
   display: grid;
   place-items: center;
@@ -737,10 +750,23 @@
 .declare-btn .suit-mark,
 .dealing-panel .declare-btn .suit-mark {
   font-size: 1.05rem;
-  color: #f4f7fb;
 }
-.declare-btn .suit-hearts,
-.declare-btn .suit-diamonds { color: #ff6b6b; }
+.dealing-panel .suit-hearts,
+.dealing-panel .suit-diamonds {
+  color: #ff5252;
+}
+.dealing-panel .suit-spades,
+.dealing-panel .suit-clubs {
+  color: #111111;
+}
+.dealing-panel .suit-spades svg,
+.dealing-panel .suit-clubs svg {
+  overflow: visible;
+  stroke: rgba(241, 245, 249, 0.92);
+  stroke-width: 1.8px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
 .declare-btn > span { color: #b0bec5; font-size: 10px; }
 .dealing-panel .suit-mark { font-size: var(--card-suit-size); }
 .no-options {
@@ -920,8 +946,8 @@
   .thinking i { width: 4px; height: 4px; }
   .human-hand { height: 82px; padding: 16px 8px 2px; }
   .human-hand .card.selected { transform: translateY(-10px); }
-  .human-hand .joker-word { font-size: 0.54rem; top: 2px; left: 1px; }
-  .played .joker-word { font-size: 0.4rem; }
+  .human-hand .joker-word { font-size: 0.62rem; top: 2px; left: 2px; }
+  .played .joker-word { font-size: 0.5rem; }
   .trump-chip strong { font-size: var(--card-rank-size); }
   .play-actions { height: 34px; min-height: 34px; padding: 1px 0; }
   .btn.play { height: 30px; }

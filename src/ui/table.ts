@@ -19,6 +19,7 @@ import {
   TeamId,
 } from "../types";
 import { sortCards } from "../utils/cardSorting";
+import { isRedSuit } from "../utils/suitHelpers";
 import { renderSuitIcon } from "./suits";
 import {
   getPlayerDisplayName,
@@ -79,6 +80,12 @@ function renderStatus(gameState: GameState): string {
   const tGame = tNs("game");
   const tCommon = tNs("common");
   const trumpSuit = gameState.trumpInfo.trumpSuit;
+  const trumpTone =
+    trumpSuit && trumpSuit !== Suit.None
+      ? isRedSuit(trumpSuit)
+        ? "suit-red"
+        : "suit-black"
+      : "";
   const trumpLabel =
     trumpSuit && trumpSuit !== Suit.None
       ? `${gameState.trumpInfo.trumpRank}<span class="suit-mark">${renderSuitIcon(trumpSuit)}</span>`
@@ -94,7 +101,7 @@ function renderStatus(gameState: GameState): string {
       </div>
       <div class="trump-chip">
         <span class="trump-label">${tCommon("trump")}</span>
-        <strong>${trumpLabel}</strong>
+        <strong${trumpTone ? ` class="${trumpTone}"` : ""}>${trumpLabel}</strong>
       </div>
     </div>
     <div class="teams">
