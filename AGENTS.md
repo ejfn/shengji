@@ -35,7 +35,7 @@ npm run preview
 npm run test:simulation
 ```
 
-The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, tests, and build) and `ui` (Playwright browser UI tests across Chromium, Firefox, and WebKit) on every pull request. The Pages workflow (`.github/workflows/publish-pages.yml`) builds and deploys `dist/` to GitHub Pages on pushes to `main` (and manual dispatch).
+The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, unit tests, Playwright browser UI tests across Chromium, Firefox, and WebKit, and build) on every pull request. The Pages workflow (`.github/workflows/publish-pages.yml`) builds and deploys `dist/` to GitHub Pages on pushes to `main` (and manual dispatch).
 
 ## Code Style
 
