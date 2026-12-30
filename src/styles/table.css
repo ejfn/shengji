@@ -670,17 +670,17 @@
 
 .dealing-panel {
   position: relative;
-  background: #1b2433;
-  color: #f8fafc;
+  background: #232d3d;
+  color: #e2e8f0;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   padding: 12px 16px 14px;
   text-align: center;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
 }
 .deal-progress {
   height: 4px;
-  background: #2b384d;
+  background: #334157;
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 8px;
@@ -690,7 +690,7 @@
   margin: 0.15rem 0;
   font-size: 13px;
   font-weight: 500;
-  color: #94a3b8;
+  color: #e2e8f0;
 }
 .dealing-panel > p:has(.suit-mark) {
   display: inline-flex;
@@ -699,7 +699,7 @@
   justify-content: center;
   gap: 5px;
   line-height: 1.25;
-  background: #f8f4e6;
+  background: #d2dae4;
   color: #1e293b;
   font-weight: 600;
   border-radius: 16px;
@@ -711,7 +711,7 @@
   align-items: center;
 }
 .dealing-panel .muted, .dealing-panel .hint {
-  color: #94a3b8;
+  color: #b6c2d1;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -729,7 +729,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: #e2e8f0;
 }
 .deal-expand > p {
   display: inline-flex;
@@ -738,7 +738,7 @@
   justify-content: center;
   gap: 6px;
   color: #1e293b;
-  background: #f8f4e6;
+  background: #d2dae4;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
@@ -762,8 +762,8 @@
   min-width: 88px;
   height: 58px;
   border-radius: 10px;
-  border: 1.5px solid var(--gold);
-  background: #fffdf7;
+  border: 1px solid #c9b86c;
+  background: #e2e6ec;
   color: #111111;
   display: flex;
   flex-direction: column;
@@ -771,7 +771,7 @@
   justify-content: center;
   gap: 3px;
   padding: 0 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
 }
 .declare-btn strong {
   font-size: var(--card-suit-size);
@@ -791,31 +791,31 @@
   color: #111111;
 }
 .declare-btn > span {
-  color: #334155;
+  color: #2c3a4c;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
 .dealing-panel .suit-mark { font-size: var(--card-suit-size); }
 .no-options {
-  background: #243044;
+  background: #2b374a;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 10px 16px;
   width: 100%;
 }
-.no-options p { margin: 0 0 4px; font-size: 13px; color: #f1f5f9; }
+.no-options p { margin: 0 0 4px; font-size: 13px; color: #e2e8f0; }
 .no-options p:last-child { margin-bottom: 0; }
 .continue-btn {
-  background: #2f3e54;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #34445b;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
   min-width: 116px;
   padding: 8px 22px;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 .round-modal {
   text-align: center;
