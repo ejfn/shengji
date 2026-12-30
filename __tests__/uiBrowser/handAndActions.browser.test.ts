@@ -26,10 +26,8 @@ const PLAY_RED_DISABLED = "rgb(141, 58, 58)";
 const KITTY_GREEN = "rgb(46, 125, 50)";
 const KITTY_GREEN_DISABLED = "rgb(79, 119, 82)";
 
-/** Card sizes from the CSS custom properties in main.css / table.css. */
-function expectedHandCardWidth(kind: ViewportKind): number {
-  return kind === ViewportKind.Landscape ? 44 : 65;
-}
+/** Card width from the CSS custom property `--card-w` in main.css. */
+const HAND_CARD_WIDTH = 65;
 
 afterEach(() => {
   unmountTable();
@@ -75,7 +73,7 @@ describe.each([...ALL_PHONES, DESKTOP])("hand and actions on $name ($width×$hei
     let button = table.query<HTMLButtonElement>('[data-action="kitty-swap"]');
     expect(button.disabled).toBe(true);
     expect(getComputedStyle(button).backgroundColor).toBe(KITTY_GREEN_DISABLED);
-    expect(button.textContent?.trim()).toBe("Select 5 more");
+    expect(button.textContent?.trim()).toBe("Select 5 More Cards");
 
     unmountTable();
     table = await mountTable(kittySwapScenario(8, true));
@@ -94,9 +92,8 @@ describe.each([...ALL_PHONES, DESKTOP])("hand and actions on $name ($width×$hei
     const hand = table.query(".human-hand");
     const cards = table.queryAll(".human-hand .card");
     expect(cards).toHaveLength(33);
-    const width = expectedHandCardWidth(viewport.kind);
     for (const card of cards) {
-      expect(Math.abs(boxOf(card).width - width)).toBeLessThanOrEqual(PX_TOLERANCE);
+      expect(Math.abs(boxOf(card).width - HAND_CARD_WIDTH)).toBeLessThanOrEqual(PX_TOLERANCE);
     }
     expect(getComputedStyle(hand).overflowX).toBe("auto");
     if (viewport.kind !== ViewportKind.Desktop) {

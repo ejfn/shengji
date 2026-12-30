@@ -26,6 +26,8 @@ npm run dev
 ```bash
 npm run typecheck
 npm test
+npm run test:ui:install # one-time: install Playwright browsers
+npm run test:ui
 npm run build
 ```
 

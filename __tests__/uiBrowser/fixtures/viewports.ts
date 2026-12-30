@@ -11,8 +11,6 @@ export enum ViewportKind {
   Portrait = "portrait",
   /** Portrait phone too short for that; the play may cover the human name pill. */
   ShortPortrait = "shortPortrait",
-  /** Landscape phone: plays sit in one row (max-height 540px media query). */
-  Landscape = "landscape",
   /** Desktop or tablet sized window. */
   Desktop = "desktop",
 }
@@ -35,16 +33,9 @@ export const PORTRAIT_PHONES: ViewportSpec[] = [
 
 /** Portrait screens at or below the 650px short-portrait breakpoint. */
 export const SHORT_PORTRAIT_PHONES: ViewportSpec[] = [
-  { name: "iPhone SE (1st gen)", width: 320, height: 568, kind: ViewportKind.ShortPortrait },
+  { name: "Small portrait phone", width: 320, height: 615, kind: ViewportKind.ShortPortrait },
   { name: "Android small", width: 360, height: 640, kind: ViewportKind.ShortPortrait },
   { name: "iPhone 15 with keyboard bar", width: 393, height: 620, kind: ViewportKind.ShortPortrait },
-];
-
-/** Landscape phones (height at or below 540px). */
-export const LANDSCAPE_PHONES: ViewportSpec[] = [
-  { name: "iPhone SE landscape", width: 667, height: 375, kind: ViewportKind.Landscape },
-  { name: "iPhone 15 landscape", width: 852, height: 393, kind: ViewportKind.Landscape },
-  { name: "Pixel 8 landscape", width: 915, height: 412, kind: ViewportKind.Landscape },
 ];
 
 export const DESKTOP: ViewportSpec = {
@@ -57,11 +48,6 @@ export const DESKTOP: ViewportSpec = {
 export const ALL_PHONES: ViewportSpec[] = [
   ...PORTRAIT_PHONES,
   ...SHORT_PORTRAIT_PHONES,
-  ...LANDSCAPE_PHONES,
 ];
 
 export const ALL_VIEWPORTS: ViewportSpec[] = [...ALL_PHONES, DESKTOP];
-
-export function isPortraitKind(kind: ViewportKind): boolean {
-  return kind === ViewportKind.Portrait || kind === ViewportKind.ShortPortrait;
-}

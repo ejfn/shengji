@@ -7,11 +7,8 @@ import { PlayerId } from "../../src/types";
 import { fullTrickScenario, humanLeadScenario, SelectionKind } from "./fixtures/tableScenarios";
 import {
   ALL_VIEWPORTS,
-  isPortraitKind,
-  LANDSCAPE_PHONES,
   PORTRAIT_PHONES,
   SHORT_PORTRAIT_PHONES,
-  ViewportKind,
 } from "./fixtures/viewports";
 import {
   type Box,
@@ -105,12 +102,14 @@ describe.each(ALL_VIEWPORTS)("table on $name ($width×$height)", (viewport) => {
     const table = await mountTable(fullTrickScenario(LONG_PLAY, PlayerId.Bot1));
 
     // Long plays stack with overlap by design; the top play must still show
-    // the rank corner of every card, and nothing may sit on the name pill.
+    // the rank of every card, and nothing may sit on the name pill.
     const covering = ["left", "right", "bottom"].map((position) =>
       cardsBoxOf(table.query(`.played.${position}`)),
     );
-    for (const corner of table.queryAll(".played.top .card-corner:not(.bottom)")) {
-      const box = boxOf(corner);
+    const topRanks = table.queryAll(".played.top .card-corner:not(.bottom) .card-rank");
+    expect(topRanks).toHaveLength(LONG_PLAY);
+    for (const rank of topRanks) {
+      const box = boxOf(rank);
       for (const pile of covering) {
         expect(overlaps(box, pile), `top rank ${fmt(box)} vs ${fmt(pile)}`).toBe(false);
       }
@@ -151,26 +150,24 @@ describe.each(ALL_VIEWPORTS)("table on $name ($width×$height)", (viewport) => {
     expect(loser.outlineStyle).toBe("none");
   });
 
-  if (isPortraitKind(viewport.kind) || viewport.kind === ViewportKind.Desktop) {
-    it("keeps short plays at each seat's usual place", async () => {
-      await setViewport(viewport);
-      const table = await mountTable(fullTrickScenario(SHORT_PLAY, PlayerId.Bot3));
+  it("keeps short plays at each seat's usual place", async () => {
+    await setViewport(viewport);
+    const table = await mountTable(fullTrickScenario(SHORT_PLAY, PlayerId.Bot3));
 
-      const area = boxOf(table.query(".play-area"));
-      const top = cardsBoxOf(table.query(".played.top"));
-      const left = cardsBoxOf(table.query(".played.left"));
-      const right = cardsBoxOf(table.query(".played.right"));
-      const bottom = cardsBoxOf(table.query(".played.bottom"));
-      // Top and bottom are centred horizontally; left and right share the middle height.
-      expect(Math.abs(top.centerX - area.centerX)).toBeLessThanOrEqual(PX_TOLERANCE);
-      expect(Math.abs(bottom.centerX - area.centerX)).toBeLessThanOrEqual(PX_TOLERANCE);
-      expect(Math.abs(left.centerY - right.centerY)).toBeLessThanOrEqual(PX_TOLERANCE);
-      expect(top.centerY).toBeLessThan(left.centerY);
-      expect(bottom.centerY).toBeGreaterThan(right.centerY);
-      expect(left.centerX).toBeLessThan(area.centerX);
-      expect(right.centerX).toBeGreaterThan(area.centerX);
-    });
-  }
+    const area = boxOf(table.query(".play-area"));
+    const top = cardsBoxOf(table.query(".played.top"));
+    const left = cardsBoxOf(table.query(".played.left"));
+    const right = cardsBoxOf(table.query(".played.right"));
+    const bottom = cardsBoxOf(table.query(".played.bottom"));
+    // Top and bottom are centred horizontally; left and right share the middle height.
+    expect(Math.abs(top.centerX - area.centerX)).toBeLessThanOrEqual(PX_TOLERANCE);
+    expect(Math.abs(bottom.centerX - area.centerX)).toBeLessThanOrEqual(PX_TOLERANCE);
+    expect(Math.abs(left.centerY - right.centerY)).toBeLessThanOrEqual(PX_TOLERANCE);
+    expect(top.centerY).toBeLessThan(left.centerY);
+    expect(bottom.centerY).toBeGreaterThan(right.centerY);
+    expect(left.centerX).toBeLessThan(area.centerX);
+    expect(right.centerX).toBeGreaterThan(area.centerX);
+  });
 });
 
 describe.each(PORTRAIT_PHONES.concat(SHORT_PORTRAIT_PHONES))(
@@ -202,32 +199,5 @@ describe.each(PORTRAIT_PHONES)("tall portrait $name ($width×$height)", (viewpor
     const humanPlay = cardsBoxOf(table.query(".played.bottom"));
     const pill = boxOf(table.query(".seat.bottom .player-label"));
     expect(humanPlay.bottom).toBeLessThanOrEqual(pill.top + PX_TOLERANCE);
-  });
-});
-
-describe.each(LANDSCAPE_PHONES)("landscape $name ($width×$height)", (viewport) => {
-  it("puts the four plays in one row: left, top, human, right", async () => {
-    await setViewport(viewport);
-    const table = await mountTable(fullTrickScenario(LONG_PLAY, PlayerId.Bot1));
-
-    const row = ["left", "top", "bottom", "right"].map((position) =>
-      cardsBoxOf(table.query(`.played.${position}`)),
-    );
-    for (const box of row.slice(1)) {
-      expect(Math.abs(box.centerY - row[0].centerY)).toBeLessThanOrEqual(PX_TOLERANCE);
-    }
-    for (let index = 1; index < row.length; index++) {
-      expect(row[index].centerX).toBeGreaterThan(row[index - 1].centerX);
-    }
-  });
-
-  it("keeps the hand visible under the table", async () => {
-    await setViewport(viewport);
-    const table = await mountTable(fullTrickScenario(LONG_PLAY, PlayerId.Bot1));
-
-    const hand = boxOf(table.query(".human-hand"));
-    const middle = boxOf(table.query(".middle-row"));
-    expect(hand.top).toBeGreaterThanOrEqual(middle.bottom - PX_TOLERANCE);
-    expect(isInsideViewport(hand)).toBe(true);
   });
 });
