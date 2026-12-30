@@ -22,5 +22,11 @@ function iconKey(suit: Suit, joker?: JokerType): keyof typeof PATHS {
 
 export function renderSuitIcon(suit: Suit, joker?: JokerType): string {
   const key = iconKey(suit, joker);
-  return `<span class="suit-icon suit-${key}" aria-hidden="true"><svg viewBox="0 0 24 24">${PATHS[key]}</svg></span>`;
+  const jokerTone =
+    joker === JokerType.Big
+      ? " suit-joker-big"
+      : joker === JokerType.Small
+        ? " suit-joker-small"
+        : "";
+  return `<span class="suit-icon suit-${key}${jokerTone}" aria-hidden="true"><svg viewBox="0 0 24 24">${PATHS[key]}</svg></span>`;
 }

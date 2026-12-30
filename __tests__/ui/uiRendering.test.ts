@@ -200,19 +200,42 @@ describe("UI rendering helpers", () => {
     expect(html).toContain("Model &lt;b&gt;One&lt;/b&gt; &amp; Two");
   });
 
-  it("applies red/black suit tone classes on trump-chip only when a suit is declared", () => {
-    const cases: Array<{ suit: Suit | undefined; expected: string }> = [
+  it("applies red/black suit tone classes on trump-chip for suits and big/small jokers", () => {
+    const cases: Array<{
+      suit: Suit | undefined;
+      declarationType?: DeclarationType;
+      expected: string;
+    }> = [
       { suit: Suit.Hearts, expected: '<strong class="suit-red">' },
       { suit: Suit.Diamonds, expected: '<strong class="suit-red">' },
       { suit: Suit.Spades, expected: '<strong class="suit-black">' },
       { suit: Suit.Clubs, expected: '<strong class="suit-black">' },
-      { suit: Suit.None, expected: "<strong>" },
+      {
+        suit: Suit.None,
+        declarationType: DeclarationType.BigJokerPair,
+        expected: '<strong class="suit-red">',
+      },
+      {
+        suit: Suit.None,
+        declarationType: DeclarationType.SmallJokerPair,
+        expected: '<strong class="suit-black">',
+      },
       { suit: undefined, expected: "<strong>" },
     ];
 
-    for (const { suit, expected } of cases) {
+    for (const { suit, declarationType, expected } of cases) {
       const state = initializeGame();
       state.trumpInfo = { trumpRank: Rank.Three, trumpSuit: suit };
+      if (declarationType && state.trumpDeclarationState) {
+        state.trumpDeclarationState.currentDeclaration = {
+          playerId: PlayerId.Bot1,
+          type: declarationType,
+          suit: Suit.None,
+          cards: [],
+          strength: 4,
+          timestamp: Date.now(),
+        };
+      }
       const html = renderGameScreen(createBaseView({ gameState: state }));
       expect(html).toContain(expected);
     }

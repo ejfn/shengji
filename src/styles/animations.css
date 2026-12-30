@@ -17,11 +17,40 @@
   0%, 100% { opacity: 0.35; transform: translateY(0); }
   50% { opacity: 1; transform: translateY(-1px); }
 }
+.played.just-played .played-card {
+  animation: card-play-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.played.top.just-played .played-card {
+  --play-dx: 0px;
+  --play-dy: -8px;
+}
+.played.bottom.just-played .played-card {
+  --play-dx: 0px;
+  --play-dy: 8px;
+}
+.played.left.just-played .played-card {
+  --play-dx: -8px;
+  --play-dy: 0px;
+}
+.played.right.just-played .played-card {
+  --play-dx: 8px;
+  --play-dy: 0px;
+}
+@keyframes card-play-in {
+  from {
+    opacity: 0.45;
+    transform: translate3d(var(--play-dx, 0px), var(--play-dy, 0px), 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .btn, .player-label, .trick-result, .dealing-panel {
     transition: none;
   }
-  .trick-result, .thinking i {
+  .trick-result, .thinking i, .played.just-played .played-card {
     animation: none;
   }
 }
