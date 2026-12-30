@@ -1,5 +1,5 @@
 {
-  "appTitle": "Tractor Card Game",
+  "appTitle": "Shengji",
   "buttons": {
     "playCards": "Play {{count}} Card",
     "playCards_plural": "Play {{count}} Cards",
