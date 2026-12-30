@@ -1,4 +1,4 @@
-import { getLLMConfig, isLLMEnabled } from "../ai/llm/llmConfig";
+import { getLLMConfig } from "../ai/llm/llmConfig";
 import {
   DEFAULT_MODEL,
   isDefaultModelSelection,
@@ -86,19 +86,13 @@ export function renderLLMSettings(
 ): string {
   if (!open) return "";
   const tModals = tNs("modals");
-  const llmActive = isLLMEnabled();
   const saving = modalState?.saving === true;
-  const statusContent = modalState?.statusText
-    ? escapeHtml(modalState.statusText)
-    : llmActive
-      ? tModals("aiConfig.modes.llm")
-      : tModals("aiConfig.modes.algorithmic");
+  const statusText = modalState?.statusText ?? null;
 
   return `<div class="overlay" data-action="close-llm">
     <div class="modal llm-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(tModals("aiConfig.title"))}" data-action="">
       <header class="modal-banner">
         <h2>${tModals("aiConfig.title")}</h2>
-        <button type="button" class="icon-btn modal-close" data-action="close-llm" aria-label="${escapeHtml(tModals("aiConfig.buttons.cancel"))}">✕</button>
       </header>
       <div class="llm-body">
         <p class="modal-lead">${tModals("aiConfig.subtitle")}</p>
@@ -106,25 +100,27 @@ export function renderLLMSettings(
           <span>${tModals("aiConfig.modes.llm")}</span>
           <input type="checkbox" id="llm-enabled" ${draft.enabled ? "checked" : ""} />
         </label>
-        <label class="field">
-          <span>${tModals("aiConfig.llm.apiKeyLabel")}</span>
+        <div class="field">
+          <label class="field-label" for="llm-api-key">${tModals("aiConfig.llm.apiKeyLabel")}</label>
           <input id="llm-api-key" type="password" lang="en" placeholder="sk-or-v1-…" value="${escapeHtml(draft.apiKey)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
-          <small>${tModals("aiConfig.llm.apiKeyHint")}</small>
-        </label>
-        <fieldset class="field model-picks">
-          <legend>${tModals("aiConfig.llm.selectModelLabel")}</legend>
-          <label><input type="radio" name="llm-model-mode" value="default" ${
-            draft.useCustomModel ? "" : "checked"
-          } /> ${tModals("aiConfig.llm.defaultModelName", { modelName: DEFAULT_MODEL.displayName })}</label>
-          <label><input type="radio" name="llm-model-mode" value="custom" ${
-            draft.useCustomModel ? "checked" : ""
-          } /> ${tModals("aiConfig.llm.customModelName")}</label>
-          <div class="model-autocomplete">
-            <input id="llm-custom-model" type="text" placeholder="${escapeHtml(tModals("aiConfig.llm.customModelPlaceholder"))}" value="${escapeHtml(draft.customModel)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="llm-model-suggestions" />
-            <div id="llm-model-suggestions" class="model-suggestions" role="listbox" hidden></div>
+          <small><a class="field-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">${tModals("aiConfig.llm.apiKeyHint")}</a></small>
+        </div>
+        <div class="field">
+          <span class="field-label">${tModals("aiConfig.llm.selectModelLabel")}</span>
+          <div class="model-picks" role="radiogroup" aria-label="${escapeHtml(tModals("aiConfig.llm.selectModelLabel"))}">
+            <label><input type="radio" name="llm-model-mode" value="default" ${
+              draft.useCustomModel ? "" : "checked"
+            } /> ${tModals("aiConfig.llm.defaultModelName", { modelName: DEFAULT_MODEL.displayName })}</label>
+            <label><input type="radio" name="llm-model-mode" value="custom" ${
+              draft.useCustomModel ? "checked" : ""
+            } /> ${tModals("aiConfig.llm.customModelName")}</label>
+            <div class="model-autocomplete">
+              <input id="llm-custom-model" type="text" placeholder="${escapeHtml(tModals("aiConfig.llm.customModelPlaceholder"))}" value="${escapeHtml(draft.customModel)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="llm-model-suggestions" />
+              <div id="llm-model-suggestions" class="model-suggestions" role="listbox" hidden></div>
+            </div>
           </div>
-        </fieldset>
-        <p id="llm-status" class="mode-chip ${llmActive ? "on" : ""}">${statusContent}</p>
+        </div>
+        ${statusText ? `<p id="llm-status" class="mode-chip">${escapeHtml(statusText)}</p>` : ""}
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-action="close-llm">${tModals("aiConfig.buttons.cancel")}</button>
           <button type="button" class="btn primary" data-action="save-llm" ${

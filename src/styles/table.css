@@ -35,6 +35,7 @@
   white-space: nowrap;
   font: inherit;
   font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
 }
 .llm-pill.on { background: #6a1b9a; }
