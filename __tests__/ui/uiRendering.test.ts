@@ -199,4 +199,22 @@ describe("UI rendering helpers", () => {
     expect(html).toContain('data-model-id="vendor/model-&quot;x&quot;"');
     expect(html).toContain("Model &lt;b&gt;One&lt;/b&gt; &amp; Two");
   });
+
+  it("applies red/black suit tone classes on trump-chip only when a suit is declared", () => {
+    const cases: Array<{ suit: Suit | undefined; expected: string }> = [
+      { suit: Suit.Hearts, expected: '<strong class="suit-red">' },
+      { suit: Suit.Diamonds, expected: '<strong class="suit-red">' },
+      { suit: Suit.Spades, expected: '<strong class="suit-black">' },
+      { suit: Suit.Clubs, expected: '<strong class="suit-black">' },
+      { suit: Suit.None, expected: "<strong>" },
+      { suit: undefined, expected: "<strong>" },
+    ];
+
+    for (const { suit, expected } of cases) {
+      const state = initializeGame();
+      state.trumpInfo = { trumpRank: Rank.Three, trumpSuit: suit };
+      const html = renderGameScreen(createBaseView({ gameState: state }));
+      expect(html).toContain(expected);
+    }
+  });
 });

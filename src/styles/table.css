@@ -568,7 +568,7 @@
 .suit-mark {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   font-size: var(--card-suit-size);
   font-weight: 700;
   line-height: 1;
@@ -578,6 +578,16 @@
   font-size: var(--card-rank-size);
 }
 .trump-chip .suit-mark { font-size: var(--card-suit-size); }
+.trump-chip strong.suit-red,
+.trump-chip .suit-hearts,
+.trump-chip .suit-diamonds {
+  color: #d32f2f;
+}
+.trump-chip strong.suit-black,
+.trump-chip .suit-spades,
+.trump-chip .suit-clubs {
+  color: #111111;
+}
 .card-back {
   display: grid;
   place-items: center;
@@ -737,10 +747,23 @@
 .declare-btn .suit-mark,
 .dealing-panel .declare-btn .suit-mark {
   font-size: 1.05rem;
-  color: #f4f7fb;
 }
-.declare-btn .suit-hearts,
-.declare-btn .suit-diamonds { color: #ff6b6b; }
+.dealing-panel .suit-hearts,
+.dealing-panel .suit-diamonds {
+  color: #ff5252;
+}
+.dealing-panel .suit-spades,
+.dealing-panel .suit-clubs {
+  color: #111111;
+}
+.dealing-panel .suit-spades svg,
+.dealing-panel .suit-clubs svg {
+  overflow: visible;
+  stroke: rgba(241, 245, 249, 0.92);
+  stroke-width: 1.8px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
 .declare-btn > span { color: #b0bec5; font-size: 10px; }
 .dealing-panel .suit-mark { font-size: var(--card-suit-size); }
 .no-options {
