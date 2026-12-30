@@ -28,12 +28,14 @@ npm install
 npm run dev
 npm run typecheck
 npm test
+npm run test:ui:install
+npm run test:ui
 npm run build
 npm run preview
 npm run test:simulation
 ```
 
-The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, tests, and build) on every pull request. The Pages workflow (`.github/workflows/publish-pages.yml`) builds and deploys `dist/` to GitHub Pages on pushes to `main` (and manual dispatch).
+The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, unit tests, Playwright browser UI tests across Chromium, Firefox, and WebKit, and build) on every pull request. The Pages workflow (`.github/workflows/publish-pages.yml`) builds and deploys `dist/` to GitHub Pages on pushes to `main` (and manual dispatch).
 
 ## Code Style
 
@@ -70,6 +72,7 @@ Most test directories mirror `src/`, but the following are intentional exception
 - `__tests__/followingRulesValidation/` - Rule-validation suite for following logic
 - `__tests__/integration/` - Cross-layer integration tests
 - `__tests__/simulation/` - Full-game simulation tests (run separately via `npm run test:simulation`)
+- `__tests__/uiBrowser/` - Browser UI layout and rendering tests (run via `npm run test:ui` across Chromium, Firefox, and WebKit)
 
 ### Logging
 Use `gameLogger` instead of `console.log()`

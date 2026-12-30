@@ -10,6 +10,7 @@ export default defineConfig({
       "**/dist/**",
       "__tests__/helpers/**",
       "__tests__/simulation/**",
+      "__tests__/uiBrowser/**",
     ],
   },
 });

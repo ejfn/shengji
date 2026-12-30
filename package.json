@@ -10,10 +10,14 @@
     "test": "vitest run",
     "test:simulation": "vitest run __tests__/simulation/gameSimulation.test.ts",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test:ui": "vitest run --config vitest.browser.config.ts",
+    "test:ui:install": "playwright install --with-deps chromium firefox webkit"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
