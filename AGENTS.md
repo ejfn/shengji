@@ -33,7 +33,7 @@ npm run preview
 npm run test:simulation
 ```
 
-CI typechecks, tests, and builds on every pull request. A push to `main` also deploys `dist/` to GitHub Pages.
+The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, tests, and build) on every pull request. The Pages workflow (`.github/workflows/publish-pages.yml`) builds and deploys `dist/` to GitHub Pages on pushes to `main` (and manual dispatch).
 
 ## Code Style
 
@@ -79,7 +79,7 @@ Use `gameLogger` instead of `console.log()`
 Never commit to `main`. Never commit unless the user explicitly asks.
 
 - `main` is protected and requires a pull request plus a passing `verify` check
-- Use a feature branch, open a PR, and let CI deploy Pages after merge
+- Use a feature branch, open a PR, and let the Publish Pages workflow deploy after merge
 - Keep UI languages limited to English and Simplified Chinese
 - Preserve the game algorithms, AI, scoring, and LLM prompt builders when changing the web UI
 - Follow [docs/table_layout.md](docs/table_layout.md) when changing the table layout
