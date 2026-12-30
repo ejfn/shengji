@@ -57,12 +57,7 @@ export function renderGameScreen(view: AppViewState): string {
         llmEnabled ? t("menu.pillLlm") : t("menu.pillAlgo")
       }</button>
     </header>
-    ${renderStatus(gameState)}
-    ${
-      gameState.gamePhase === GamePhase.Dealing
-        ? `<div class="deal-slot">${renderDealingPanel(gameState, view)}</div>`
-        : ""
-    }
+    ${renderStatus(gameState, view)}
     <section class="table">
       ${renderTrickResult(view, gameState)}
       ${renderSeat(gameState, PlayerId.Bot2, "top", view, llmEnabled)}
@@ -76,7 +71,7 @@ export function renderGameScreen(view: AppViewState): string {
   </div>`;
 }
 
-function renderStatus(gameState: GameState): string {
+function renderStatus(gameState: GameState, view: AppViewState): string {
   const tGame = tNs("game");
   const tCommon = tNs("common");
   const trumpSuit = gameState.trumpInfo.trumpSuit;
@@ -104,39 +99,46 @@ function renderStatus(gameState: GameState): string {
         <strong${trumpTone ? ` class="${trumpTone}"` : ""}>${trumpLabel}</strong>
       </div>
     </div>
-    <div class="teams">
-      ${gameState.teams
-        .map((team) => {
-          const attacking = !team.isDefending;
-          return `<article class="team-card ${team.isDefending ? "defending" : "attacking"}">
-            <div class="team-head">
-              <strong class="team-name">${getTeamDisplayName(tCommon, team.id)}</strong>
-              <span class="badge">${
-                team.isDefending ? tGame("status.defending") : tGame("status.attacking")
-              }</span>
-            </div>
-            <div class="team-stats">
-              <span class="stat-item">
-                <span class="stat-label">${tGame("status.rank")}</span>
-                <span class="stat-value">${team.currentRank}</span>
-              </span>
+    <div class="teams-wrap">
+      <div class="teams">
+        ${gameState.teams
+          .map((team) => {
+            const attacking = !team.isDefending;
+            return `<article class="team-card ${team.isDefending ? "defending" : "attacking"}">
+              <div class="team-head">
+                <strong class="team-name">${getTeamDisplayName(tCommon, team.id)}</strong>
+                <span class="badge">${
+                  team.isDefending ? tGame("status.defending") : tGame("status.attacking")
+                }</span>
+              </div>
+              <div class="team-stats">
+                <span class="stat-item">
+                  <span class="stat-label">${tGame("status.rank")}</span>
+                  <span class="stat-value">${team.currentRank}</span>
+                </span>
+                ${
+                  attacking
+                    ? `<span class="stat-item">
+                        <span class="stat-label">${tGame("status.points")}</span>
+                        <span class="stat-value points-value ${team.points >= 80 ? "winning" : ""}">${team.points}/80</span>
+                      </span>`
+                    : ""
+                }
+              </div>
               ${
                 attacking
-                  ? `<span class="stat-item">
-                      <span class="stat-label">${tGame("status.points")}</span>
-                      <span class="stat-value points-value ${team.points >= 80 ? "winning" : ""}">${team.points}/80</span>
-                    </span>`
+                  ? `<div class="points-bar"><span style="width:${Math.min(100, (team.points / 80) * 100)}%"></span></div>`
                   : ""
               }
-            </div>
-            ${
-              attacking
-                ? `<div class="points-bar"><span style="width:${Math.min(100, (team.points / 80) * 100)}%"></span></div>`
-                : ""
-            }
-          </article>`;
-        })
-        .join("")}
+            </article>`;
+          })
+          .join("")}
+      </div>
+      ${
+        gameState.gamePhase === GamePhase.Dealing
+          ? `<div class="deal-slot">${renderDealingPanel(gameState, view)}</div>`
+          : ""
+      }
     </div>
   </section>`;
 }

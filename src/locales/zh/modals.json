@@ -19,7 +19,7 @@
     "defendingWonAce": "{{teamName}}{{pointMessage}}，下轮打Ace，必须守住Ace才能赢得游戏！",
     "heldToPoints": "将{{otherTeamName}}压制在0分（大光）",
     "defendedWithPoints": "将{{otherTeamName}}控制在{{points}}分",
-    "kittyBonus": "抠底得分：{{kittyPoints}} x {{multiplier}}"
+    "kittyBonus": "抠底得分 {{kittyPoints}} × {{multiplier}}"
   },
   "gameOver": {
     "win": {

@@ -1,7 +1,7 @@
 {
   "actions": {
     "finalDeclaration": "最后亮主机会",
-    "finalDeclarationInfo": "最终亮主信息",
+    "finalDeclarationInfo": "最终亮主",
     "trumpDeclaration": "亮主机会"
   },
   "declarations": {
@@ -11,13 +11,13 @@
     "bigJokers": "双大王"
   },
   "messages": {
-    "currentDeclaration": "{{playerName}} 亮主：{{declaration}}",
-    "trumpDeclarationLabel": "已亮主牌：{{declaration}} {{playerName}}",
+    "currentDeclaration": "{{playerName}} 亮主 {{declaration}}",
+    "trumpDeclarationLabel": "{{playerName}} 已亮 {{declaration}}",
     "noDeclarations": "无人亮主",
-    "noValidDeclarations": "当前手牌无有效亮主选项",
+    "noValidDeclarations": "暂无可亮主牌",
     "needMatchingCards": "需要级牌或双王来亮主/反主",
-    "playWillBegin": "游戏将以当前主牌设置开始",
-    "startPlaying": "开始游戏",
+    "playWillBegin": "将按当前主牌开始出牌",
+    "startPlaying": "开始出牌",
     "continue": "继续"
   }
 }

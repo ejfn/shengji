@@ -19,7 +19,7 @@
     "defendingWonAce": "{{teamName}} {{pointMessage}} and reached Ace! They must now defend Ace to win the game!",
     "heldToPoints": "held {{otherTeamName}} to only {{points}} points",
     "defendedWithPoints": "defended with {{otherTeamName}} getting {{points}} points",
-    "kittyBonus": "Kitty Bonus: {{kittyPoints}} x {{multiplier}}"
+    "kittyBonus": "Kitty Bonus: {{kittyPoints}} × {{multiplier}}"
   },
   "gameOver": {
     "win": {
