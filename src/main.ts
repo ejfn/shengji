@@ -24,7 +24,7 @@ import {
   getCachedOpenRouterModels,
   loadOpenRouterModels,
 } from "./ui/modelCatalog";
-import { Card, GamePhase } from "./types";
+import { Card, GamePhase, PlayerId, TeamId } from "./types";
 
 const controller = new GameController();
 let llmOpen = false;
@@ -44,6 +44,10 @@ let handDrag: {
 } | null = null;
 let suppressCardClick = false;
 let suppressClickTimer: ReturnType<typeof setTimeout> | null = null;
+const lastPlayedKeys = new Map<PlayerId, string>();
+const displayedTeamPoints = new Map<TeamId, number>();
+let lastRoundNumber: number | null = null;
+let pointsAnimFrame: number | null = null;
 
 async function boot(): Promise<void> {
   await initI18n();
@@ -87,12 +91,113 @@ function renderScreen(view: AppViewState): void {
   const handScroll = screenRoot.querySelector(".human-hand")?.scrollLeft ?? 0;
 
   if (view.screen === "start") {
+    resetTableAnimations();
     screenRoot.innerHTML = renderStartScreen(view.hasSavedGame);
   } else {
     screenRoot.innerHTML = renderGameScreen(view);
     const hand = screenRoot.querySelector(".human-hand");
     if (hand) hand.scrollLeft = handScroll;
+    applyTableAnimations(screenRoot, view);
   }
+}
+
+function resetTableAnimations(): void {
+  if (pointsAnimFrame !== null) {
+    cancelAnimationFrame(pointsAnimFrame);
+    pointsAnimFrame = null;
+  }
+  lastPlayedKeys.clear();
+  displayedTeamPoints.clear();
+  lastRoundNumber = null;
+}
+
+function applyTableAnimations(screenRoot: HTMLElement, view: AppViewState): void {
+  const gameState = view.gameState;
+  if (!gameState) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const trick = view.lastCompletedTrick || gameState.currentTrick;
+  const plays = trick?.plays ?? [];
+  const seats: PlayerId[] = [
+    PlayerId.Bot2,
+    PlayerId.Bot3,
+    PlayerId.Bot1,
+    PlayerId.Human,
+  ];
+  for (const playerId of seats) {
+    const cards = plays.find((play) => play.playerId === playerId)?.cards ?? [];
+    const key = cards.map((card) => card.id).join(",");
+    const prevKey = lastPlayedKeys.get(playerId) ?? "";
+    lastPlayedKeys.set(playerId, key);
+    if (!reducedMotion && key && key !== prevKey) {
+      const pileEl = screenRoot.querySelector(`.played[data-player="${playerId}"]`);
+      pileEl?.classList.add("just-played");
+    }
+  }
+
+  if (lastRoundNumber !== gameState.roundNumber) {
+    if (pointsAnimFrame !== null) {
+      cancelAnimationFrame(pointsAnimFrame);
+      pointsAnimFrame = null;
+    }
+    displayedTeamPoints.clear();
+    lastRoundNumber = gameState.roundNumber;
+  }
+
+  const transitions: Array<{ teamId: TeamId; from: number; to: number }> = [];
+  for (const team of gameState.teams) {
+    if (team.isDefending) {
+      displayedTeamPoints.set(team.id, team.points);
+      continue;
+    }
+    const prev = displayedTeamPoints.get(team.id);
+    if (prev === undefined || team.points <= prev || reducedMotion) {
+      displayedTeamPoints.set(team.id, team.points);
+      continue;
+    }
+    transitions.push({ teamId: team.id, from: prev, to: team.points });
+  }
+
+  if (pointsAnimFrame !== null) {
+    cancelAnimationFrame(pointsAnimFrame);
+    pointsAnimFrame = null;
+  }
+  if (transitions.length === 0) return;
+
+  const renderPointState = (teamId: TeamId, value: number): void => {
+    const rounded = Math.round(value);
+    const valEl = screenRoot.querySelector(`[data-team-points="${teamId}"]`);
+    if (valEl) {
+      valEl.textContent = `${rounded}/80`;
+      valEl.classList.toggle("winning", rounded >= 80);
+    }
+    const barEl = screenRoot.querySelector(`[data-team-bar="${teamId}"]`);
+    if (barEl instanceof HTMLElement) {
+      barEl.style.width = `${Math.min(100, (value / 80) * 100)}%`;
+    }
+  };
+
+  for (const item of transitions) {
+    renderPointState(item.teamId, item.from);
+  }
+
+  const duration = 420;
+  const start = performance.now();
+  const step = (now: number): void => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    for (const item of transitions) {
+      const current = item.from + (item.to - item.from) * eased;
+      displayedTeamPoints.set(item.teamId, current);
+      renderPointState(item.teamId, current);
+    }
+    if (progress < 1) {
+      pointsAnimFrame = requestAnimationFrame(step);
+    } else {
+      pointsAnimFrame = null;
+    }
+  };
+  pointsAnimFrame = requestAnimationFrame(step);
 }
 
 function computeModalKey(view: AppViewState): string {

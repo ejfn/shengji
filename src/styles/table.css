@@ -599,12 +599,14 @@
 }
 .trump-chip strong.suit-red,
 .trump-chip .suit-hearts,
-.trump-chip .suit-diamonds {
+.trump-chip .suit-diamonds,
+.trump-chip .suit-joker-big {
   color: #d32f2f;
 }
 .trump-chip strong.suit-black,
 .trump-chip .suit-spades,
-.trump-chip .suit-clubs {
+.trump-chip .suit-clubs,
+.trump-chip .suit-joker-small {
   color: #111111;
 }
 .card-back {
@@ -783,11 +785,13 @@
   font-size: 1.15rem;
 }
 .dealing-panel .suit-hearts,
-.dealing-panel .suit-diamonds {
+.dealing-panel .suit-diamonds,
+.dealing-panel .suit-joker-big {
   color: #c62828;
 }
 .dealing-panel .suit-spades,
-.dealing-panel .suit-clubs {
+.dealing-panel .suit-clubs,
+.dealing-panel .suit-joker-small {
   color: #111111;
 }
 .declare-btn > span {

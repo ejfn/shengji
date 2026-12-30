@@ -75,17 +75,26 @@ function renderStatus(gameState: GameState, view: AppViewState): string {
   const tGame = tNs("game");
   const tCommon = tNs("common");
   const trumpSuit = gameState.trumpInfo.trumpSuit;
+  const declaredType = gameState.trumpDeclarationState?.currentDeclaration?.type;
+  const noTrumpJoker =
+    declaredType === DeclarationType.SmallJokerPair
+      ? JokerType.Small
+      : JokerType.Big;
   const trumpTone =
     trumpSuit && trumpSuit !== Suit.None
       ? isRedSuit(trumpSuit)
         ? "suit-red"
         : "suit-black"
-      : "";
+      : trumpSuit === Suit.None
+        ? noTrumpJoker === JokerType.Big
+          ? "suit-red"
+          : "suit-black"
+        : "";
   const trumpLabel =
     trumpSuit && trumpSuit !== Suit.None
       ? `${gameState.trumpInfo.trumpRank}<span class="suit-mark">${renderSuitIcon(trumpSuit)}</span>`
       : trumpSuit === Suit.None
-        ? `${gameState.trumpInfo.trumpRank}<span class="suit-mark">${renderSuitIcon(Suit.None, JokerType.Big)}</span>`
+        ? `${gameState.trumpInfo.trumpRank}<span class="suit-mark">${renderSuitIcon(Suit.None, noTrumpJoker)}</span>`
         : `${gameState.trumpInfo.trumpRank}`;
 
   return `<section class="status-bar">
@@ -120,14 +129,14 @@ function renderStatus(gameState: GameState, view: AppViewState): string {
                   attacking
                     ? `<span class="stat-item">
                         <span class="stat-label">${tGame("status.points")}</span>
-                        <span class="stat-value points-value ${team.points >= 80 ? "winning" : ""}">${team.points}/80</span>
+                        <span class="stat-value points-value ${team.points >= 80 ? "winning" : ""}" data-team-points="${team.id}">${team.points}/80</span>
                       </span>`
                     : ""
                 }
               </div>
               ${
                 attacking
-                  ? `<div class="points-bar"><span style="width:${Math.min(100, (team.points / 80) * 100)}%"></span></div>`
+                  ? `<div class="points-bar"><span data-team-bar="${team.id}" style="width:${Math.min(100, (team.points / 80) * 100)}%"></span></div>`
                   : ""
               }
             </article>`;
@@ -190,7 +199,7 @@ function renderPlayArea(gameState: GameState, view: AppViewState): string {
     const step = cards.length >= 7 ? 16 : cards.length >= 5 ? 18 : 22;
     return `<div class="played ${position} ${
       playerId === winnerId ? "winning" : ""
-    }${cards.length >= 4 ? " long" : ""}" style="--played-step:${step}px">${renderCardRow(cards, {
+    }${cards.length >= 4 ? " long" : ""}" data-player="${playerId}" style="--played-step:${step}px">${renderCardRow(cards, {
       trumpInfo: gameState.trumpInfo,
       compact: true,
     })}</div>`;
