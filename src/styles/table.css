@@ -694,15 +694,16 @@
 }
 .dealing-panel > p:has(.suit-mark) {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  line-height: 1.2;
+  line-height: 1.25;
   background: #f8f4e6;
   color: #1e293b;
   font-weight: 600;
-  border-radius: 999px;
-  padding: 3px 12px;
+  border-radius: 16px;
+  padding: 4px 12px;
   margin-top: 4px;
 }
 .dealing-panel > p .suit-mark {
@@ -732,6 +733,7 @@
 }
 .deal-expand > p {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -739,9 +741,9 @@
   background: #f8f4e6;
   font-size: 13px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   border: 0;
-  border-radius: 999px;
+  border-radius: 16px;
   padding: 5px 14px;
   margin: 0;
 }
