@@ -483,9 +483,8 @@
   overflow: hidden;
 }
 .card.trump {
-  background: #fff3c4;
+  background: #fff9de;
   border-color: var(--gold);
-  border-width: 1.5px;
 }
 .card.red { color: #d32f2f; }
 .card.black { color: #111; }
