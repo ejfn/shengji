@@ -23,18 +23,18 @@
   padding: calc(0.55rem + var(--safe-top)) 0.7rem 0.55rem;
   flex: 0 0 auto;
 }
-.top-bar h1 { margin: 0; font-size: 1.12rem; text-align: center; grid-column: 2; }
+.top-bar h1 { margin: 0; font-size: 1.18rem; text-align: center; grid-column: 2; }
 .llm-pill {
   grid-column: 3;
   justify-self: end;
   border: 1px solid rgba(255,255,255,0.35);
   border-radius: 999px;
-  padding: 0.24rem 0.55rem;
+  padding: 0.24rem 0.85rem;
   background: transparent;
   color: white;
   white-space: nowrap;
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 .llm-pill.on { background: #6a1b9a; }
@@ -42,6 +42,8 @@
 .status-bar {
   margin: 16px 10px 2px;
   flex: 0 0 auto;
+  position: relative;
+  z-index: 30;
 }
 .status-row {
   display: flex;
@@ -57,7 +59,7 @@
   gap: 8px;
 }
 .round-text, .trump-label {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #0a7ea4;
 }
@@ -66,13 +68,13 @@
   align-items: center;
   justify-content: center;
   min-width: 65px;
-  height: 32px;
-  border-radius: 16px;
+  height: 28px;
+  border-radius: 14px;
   padding: 0 8px;
   background: #e1f5fe;
   color: #0a7ea4;
   border: 1px solid #0a7ea4;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 .teams {
@@ -103,7 +105,7 @@
 }
 .team-head { margin-bottom: 6px; }
 .team-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #212121;
 }
@@ -111,7 +113,7 @@
   padding: 3px 8px;
   border-radius: 12px;
   color: white;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   border: 1px solid rgba(255,255,255,0.5);
 }
@@ -123,9 +125,9 @@
   align-items: center;
   gap: 4px;
 }
-.stat-label { font-size: 12px; color: #424242; }
-.stat-value { font-size: 14px; font-weight: 700; color: #212121; }
-.points-value { font-size: 16px; }
+.stat-label { font-size: 13px; color: #424242; }
+.stat-value { font-size: 15px; font-weight: 700; color: #212121; }
+.points-value { font-size: 17px; }
 .points-value.winning { color: #2e7d32; }
 .points-bar {
   height: 8px;
@@ -136,16 +138,19 @@
 }
 .points-bar span { display: block; height: 100%; background: #e53935; }
 
-.game-shell:has(.dealing-panel) .teams {
-  display: none;
+.teams-wrap {
+  position: relative;
 }
 .deal-slot {
-  position: relative;
-  flex: 0 0 auto;
-  margin: 4px 10px 6px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
 }
-.deal-slot:has(.dealing-panel.expanded) {
-  min-height: 78px;
+.deal-slot .dealing-panel {
+  max-height: min(420px, calc(100dvh - 160px));
+  overflow: auto;
 }
 .table {
   flex: 1 1 auto;
@@ -203,12 +208,12 @@
   height: 100%;
 }
 .player-label {
-  min-width: 75px;
-  height: 32px;
-  border-radius: 16px;
-  padding: 0 14px;
+  min-width: 64px;
+  height: 28px;
+  border-radius: 14px;
+  padding: 0 11px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   color: white;
   display: inline-flex;
   align-items: center;
@@ -427,7 +432,7 @@
   line-height: 1;
 }
 .human-hand .card:first-child { margin-left: 0; }
-.human-hand .card:not(:last-child):not(.selected):not(.joker) .card-suit { display: none; }
+.human-hand .card:not(.joker) .card-suit { display: none; }
 .human-hand .card.selected {
   transform: translateY(-16px);
   outline: 2px solid #ffe082;
@@ -451,6 +456,7 @@
   min-width: 130px;
   height: 36px;
   padding: 0 18px;
+  font-weight: 700;
   line-height: 1;
   border: 1px solid rgba(255,255,255,0.4);
 }
@@ -497,6 +503,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   font-size: 0.76rem;
   font-weight: 800;
   line-height: 0.88;
@@ -533,6 +540,7 @@
   transform: rotate(180deg);
 }
 .card-rank {
+  font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   font-size: var(--card-rank-size);
   line-height: 1;
   letter-spacing: -0.03em;
@@ -576,10 +584,18 @@
   line-height: 1;
 }
 .trump-chip strong {
-  gap: 1px;
+  gap: 2px;
+  font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   font-size: var(--card-rank-size);
+  line-height: 1;
 }
-.trump-chip .suit-mark { font-size: var(--card-suit-size); }
+.trump-chip .suit-mark {
+  font-size: var(--card-suit-size);
+  line-height: 1;
+}
+.trump-chip .suit-icon {
+  vertical-align: 0;
+}
 .trump-chip strong.suit-red,
 .trump-chip .suit-hearts,
 .trump-chip .suit-diamonds {
@@ -635,86 +651,98 @@
   z-index: 20;
   text-align: center;
   min-width: 100px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.25;
   box-shadow: 0 2px 2px rgba(0,0,0,0.3);
 }
 .trick-result strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   margin-bottom: 2px;
 }
 .trick-points {
   color: #d32f2f;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .dealing-panel {
   position: relative;
-  z-index: 30;
-  background: rgba(40, 50, 60, 0.95);
-  color: #e8f4f8;
-  border: 1px solid rgba(100, 200, 255, 0.3);
-  border-radius: 12px;
-  padding: 10px 12px 12px;
+  background: #1b2433;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 12px 16px 14px;
   text-align: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-}
-.dealing-panel.expanded {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  max-height: min(420px, calc(100dvh - 160px));
-  overflow: auto;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
 }
 .deal-progress {
-  height: 6px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 4px;
+  height: 4px;
+  background: #2b384d;
+  border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
-.deal-progress span { display: block; height: 100%; background: #00e676; }
-.dealing-panel > p { margin: 0.15rem 0; font-size: 12px; font-weight: 600; }
+.deal-progress span { display: block; height: 100%; background: var(--gold); }
+.dealing-panel > p {
+  margin: 0.15rem 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #94a3b8;
+}
 .dealing-panel > p:has(.suit-mark) {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  line-height: 1;
+  gap: 5px;
+  line-height: 1.2;
+  background: #f8f4e6;
+  color: #1e293b;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-top: 4px;
 }
 .dealing-panel > p .suit-mark {
   display: inline-flex;
   align-items: center;
 }
 .dealing-panel .muted, .dealing-panel .hint {
-  color: #64b5f6;
-  font-size: 10px;
-  font-style: italic;
+  color: #94a3b8;
+  font-size: 12px;
+  font-style: normal;
   font-weight: 400;
 }
+.deal-expand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
 .deal-expand h3 {
-  margin: 6px 0 4px;
-  font-size: 14px;
-  color: #e8f4f8;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
 }
 .deal-expand > p {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  color: #ffd54f;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  border: 1px solid rgba(255, 213, 79, 0.4);
-  border-radius: 8px;
-  padding: 5px 10px;
-  width: 90%;
-  margin: 2px auto 0;
+  gap: 6px;
+  color: #1e293b;
+  background: #f8f4e6;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  margin: 0;
 }
 .deal-expand > p .suit-mark {
   display: inline-flex;
@@ -723,23 +751,24 @@
 .declare-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   justify-content: center;
-  margin: 8px 0 8px;
+  margin: 2px 0;
 }
 .declare-btn {
-  width: 84px;
-  height: 52px;
-  border-radius: 8px;
-  border: 2px solid #64b5f6;
-  background: rgba(40, 55, 70, 0.9);
-  color: #e8f4f8;
+  min-width: 88px;
+  height: 58px;
+  border-radius: 10px;
+  border: 1.5px solid var(--gold);
+  background: #fffdf7;
+  color: #111111;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  padding: 0;
+  gap: 3px;
+  padding: 0 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 .declare-btn strong {
   font-size: var(--card-suit-size);
@@ -748,42 +777,42 @@
 }
 .declare-btn .suit-mark,
 .dealing-panel .declare-btn .suit-mark {
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 .dealing-panel .suit-hearts,
 .dealing-panel .suit-diamonds {
-  color: #ff5252;
+  color: #c62828;
 }
 .dealing-panel .suit-spades,
 .dealing-panel .suit-clubs {
   color: #111111;
 }
-.dealing-panel .suit-spades svg,
-.dealing-panel .suit-clubs svg {
-  overflow: visible;
-  stroke: rgba(241, 245, 249, 0.92);
-  stroke-width: 1.8px;
-  stroke-linejoin: round;
-  paint-order: stroke fill;
+.declare-btn > span {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
-.declare-btn > span { color: #b0bec5; font-size: 10px; }
 .dealing-panel .suit-mark { font-size: var(--card-suit-size); }
 .no-options {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: #243044;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
-  padding: 14px;
+  padding: 10px 16px;
+  width: 100%;
 }
-.no-options p { margin: 0 0 4px; }
+.no-options p { margin: 0 0 4px; font-size: 13px; color: #f1f5f9; }
+.no-options p:last-child { margin-bottom: 0; }
 .continue-btn {
-  background: rgba(60, 75, 90, 0.8);
-  color: #e8f4f8;
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 8px;
-  width: 96px;
-  padding: 6px 0;
-  font-size: 13px;
-  font-weight: 600;
+  background: #2f3e54;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  min-width: 116px;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 .round-modal {
   text-align: center;
@@ -791,7 +820,7 @@
   color: #2c3e50;
   border: 2px solid #ffd700;
   border-radius: 16px;
-  width: min(320px, 90%);
+  width: min(344px, 92%);
   box-shadow: 0 6px 8px rgba(0,0,0,0.3);
   --card-w: 50px;
   --card-h: 74px;
@@ -806,22 +835,22 @@
   color: #2c3e50;
   border-bottom: 0;
   justify-content: center;
-  padding: 20px 20px 0;
+  padding: 24px 24px 4px;
 }
 .round-modal .modal-banner h2 {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 700;
   color: #2c3e50;
 }
 .round-body {
   align-items: center;
-  padding: 8px 20px 20px;
-  gap: 8px;
+  padding: 10px 24px 24px;
+  gap: 16px;
 }
 .round-message {
   margin: 0;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 17px;
+  line-height: 1.45;
   font-weight: 500;
   color: #34495e;
 }
@@ -837,7 +866,7 @@
   background: transparent;
   color: #34495e;
   border: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 22px;
 }
@@ -890,14 +919,14 @@
       var(--bg);
   }
   .top-bar { min-height: calc(40px + var(--safe-top)); padding: calc(0.22rem + var(--safe-top)) 0.5rem 0.22rem; }
-  .top-bar h1 { font-size: 1rem; }
-  .llm-pill { font-size: 0.68rem; padding: 0.16rem 0.45rem; }
-  .trick-result { top: 6px; right: 6px; padding: 4px 8px; font-size: 13px; min-width: 84px; }
-  .trick-result strong { font-size: 13px; }
-  .trick-points { font-size: 12px; }
+  .top-bar h1 { font-size: 1.06rem; }
+  .llm-pill { font-size: 0.74rem; padding: 0.16rem 0.65rem; }
+  .trick-result { top: 6px; right: 6px; padding: 4px 8px; font-size: 14px; min-width: 84px; }
+  .trick-result strong { font-size: 14px; }
+  .trick-points { font-size: 13px; }
   .status-bar { margin: 2px 10px 0; }
   .status-row { min-height: 24px; padding: 0 10px 2px; }
-  .phase-pill, .trump-chip strong { height: 24px; min-width: 48px; font-size: 12px; }
+  .phase-pill, .trump-chip strong { height: 24px; min-width: 48px; font-size: 13px; }
   .team-card {
     display: flex;
     align-items: center;
@@ -906,21 +935,20 @@
     padding: 3px 8px;
   }
   .team-head { margin-bottom: 0; gap: 4px; }
-  .team-name { font-size: 13px; }
+  .team-name { font-size: 14px; }
   .team-stats { margin-bottom: 0; gap: 6px; }
-  .stat-label { font-size: 11px; }
-  .stat-value { font-size: 12px; }
-  .points-value { font-size: 13px; }
+  .stat-label { font-size: 12px; }
+  .stat-value { font-size: 13px; }
+  .points-value { font-size: 14px; }
   .points-bar { display: none; }
   .table { margin: 3px 10px 4px; padding: 4px 8px 4px; }
-  .deal-slot { margin: 2px 10px 3px; }
-  .deal-slot:has(.dealing-panel.expanded) { min-height: 58px; }
+  .deal-slot { top: 0; left: 0; right: 0; }
+  .deal-slot .dealing-panel { max-height: min(280px, calc(100dvh - 90px)); }
   .dealing-panel { padding: 6px 10px 8px; }
-  .dealing-panel.expanded { max-height: min(280px, calc(100dvh - 90px)); }
   .seat.top { margin-top: 0; min-height: 46px; }
   .seat.bottom { min-height: 0; padding-top: 0; padding-bottom: 0; }
   .middle-row { min-height: 92px; }
-  .player-label { height: 24px; font-size: 12px; }
+  .player-label { height: 24px; font-size: 13px; }
   .bot-hand.top { width: 100px; height: 34px; margin-bottom: 0; }
   .bot-hand.left, .bot-hand.right { height: 88px; }
   .bot-hand.left .card-back { bottom: calc((var(--stack) - 1) * 6px); }
@@ -959,7 +987,7 @@
 
 @media (max-width: 380px) {
   .seat.left, .seat.right { width: 78px; }
-  .player-label { min-width: 64px; font-size: 12px; padding: 0 8px; }
+  .player-label { min-width: 56px; font-size: 13px; padding: 0 8px; }
   .played.left { left: 78px; }
   .played.right { right: 78px; }
 }

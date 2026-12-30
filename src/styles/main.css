@@ -109,7 +109,7 @@ button { cursor: pointer; }
 }
 .modal-banner h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.3px;
 }
@@ -140,7 +140,7 @@ button { cursor: pointer; }
 .modal-lead {
   margin: 0;
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   text-align: center;
 }
@@ -166,7 +166,7 @@ button { cursor: pointer; }
 }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field > span, .model-picks legend {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #94a3b8;
   letter-spacing: 0.8px;
@@ -181,7 +181,7 @@ button { cursor: pointer; }
   border-radius: 12px;
   background: #1e1e30;
   border: 1px solid rgba(255,255,255,0.07);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: #f1f5f9;
 }
@@ -215,7 +215,7 @@ button { cursor: pointer; }
   border-radius: 10px;
   background: #1e1e30;
   color: #f1f5f9;
-  font-size: 14px;
+  font-size: 15px;
 }
 .llm-modal input::placeholder { color: #64748b; }
 #llm-api-key {
@@ -227,7 +227,7 @@ button { cursor: pointer; }
   font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", sans-serif;
   letter-spacing: normal;
 }
-.field small { color: #64748b; font-size: 12px; }
+.field small { color: #64748b; font-size: 13px; }
 .model-picks {
   margin: 0;
   padding: 14px;
@@ -236,7 +236,7 @@ button { cursor: pointer; }
   background: #1e1e30;
   gap: 8px;
   color: #f1f5f9;
-  font-size: 14px;
+  font-size: 15px;
 }
 .model-picks label {
   display: flex;
@@ -284,14 +284,14 @@ button { cursor: pointer; }
   background: rgba(123, 31, 162, 0.24);
 }
 .model-suggestion-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
   color: #f1f5f9;
 }
 .model-suggestion-id {
   font-family: ui-monospace, SFMono-Regular, "Roboto Mono", Menlo, Consolas, monospace;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.25;
   color: #94a3b8;
   word-break: break-all;
@@ -305,7 +305,7 @@ button { cursor: pointer; }
   background: rgba(255,255,255,0.06);
   color: #f1f5f9;
   border: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 18px;
 }
@@ -319,7 +319,7 @@ button { cursor: pointer; }
 .llm-modal .btn, .round-modal .btn {
   border-radius: 8px;
   padding: 10px 16px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 .llm-modal .btn.ghost {
@@ -335,10 +335,10 @@ button { cursor: pointer; }
 .round-modal .btn.primary {
   background: #4caf50;
   color: #fff;
-  min-width: 160px;
-  font-size: 16px;
-  border-radius: 24px;
-  padding: 12px 32px;
+  min-width: 132px;
+  font-size: 15px;
+  border-radius: 999px;
+  padding: 9px 26px;
 }
 .alert-banner {
   position: fixed;
@@ -420,13 +420,6 @@ button { cursor: pointer; }
   height: 100%;
   fill: currentColor;
 }
-.suit-icon.suit-joker {
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  font-size: 1em;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-}
 .start-actions { flex-direction: column; }
 .start-actions .btn {
   width: min(220px, 72%);
@@ -457,10 +450,10 @@ button { cursor: pointer; }
   .start-panel h1 { white-space: nowrap; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .modal-banner h2 { font-size: 16px; }
+  .modal-banner h2 { font-size: 17px; }
   .modal-banner { padding: 10px 14px; }
   .llm-body, .round-body { padding: 12px 12px calc(12px + var(--safe-bottom)); gap: 10px; }
-  .round-modal .modal-banner h2 { font-size: 20px; }
+  .round-modal .modal-banner h2 { font-size: 21px; }
   .lang-option { padding: 0.5rem; }
   .start-screen { padding: 10px 16px; }
   .start-screen::before { inset: 6px; border-radius: 18px; }
