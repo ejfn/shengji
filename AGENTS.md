@@ -6,10 +6,10 @@ This file provides guidance to coding agents when working with this repository.
 
 **Shengji** is a static Vite + TypeScript web app for the Chinese card game Tractor (Shengji / 升级 / 八十分). It replaces the deprecated Expo app at [ejfn/tractor-game](https://github.com/ejfn/tractor-game).
 
-- **Play**: https://ejfn.github.io/shengji/
+- **Play**: https://shengji.absee.workers.dev/
 - **Stack**: Vite, TypeScript, Vitest, vanilla DOM
 - **Languages**: English and Simplified Chinese only
-- **Hosting**: GitHub Pages, with `base: "/shengji/"`
+- **Hosting**: Cloudflare Workers Static Assets, with `base: "/"`
 
 ## Documentation
 
@@ -35,7 +35,7 @@ npm run preview
 npm run test:simulation
 ```
 
-The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, unit tests, Playwright browser UI tests across Chromium, Firefox, and WebKit, and build) on every pull request. The Pages workflow (`.github/workflows/publish-pages.yml`) builds and deploys `dist/` to GitHub Pages on pushes to `main` (and manual dispatch).
+The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, unit tests, Playwright browser UI tests across Chromium, Firefox, and WebKit, and build) on every pull request. The Deploy workflow (`.github/workflows/deploy.yml`) builds and deploys `dist/` to Cloudflare Workers on pushes to `main` (and manual dispatch).
 
 ## Code Style
 
@@ -82,7 +82,7 @@ Use `gameLogger` instead of `console.log()`
 Never commit to `main`. Never commit unless the user explicitly asks.
 
 - `main` is protected and requires a pull request plus a passing `verify` check
-- Use a feature branch, open a PR, and let the Publish Pages workflow deploy after merge
+- Use a feature branch, open a PR, and let the Deploy workflow deploy after merge
 - Keep UI languages limited to English and Simplified Chinese
 - Preserve the game algorithms, AI, scoring, and LLM prompt builders when changing the web UI
 - Follow [docs/table_layout.md](docs/table_layout.md) when changing the table layout
