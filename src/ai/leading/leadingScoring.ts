@@ -46,12 +46,15 @@ export function scoreTrumpLead(
     perception,
     candidate.metadata.isBreakingPair ?? false,
   );
-  // Scale conservation slightly down when pulling trump with a strong/long trump hand
+  // Scale conservation down more for unbeatable trump pairs (guaranteed lead retention)
+  // than for beatable trump pairs (risk surrendering initiative to higher trump pairs).
   const trumpPullEV = calculateTrumpPullEV(perception);
   const effectiveConservation = isFinal
     ? 0
     : candidate.metadata.totalPairs > 0 && trumpPullEV > 0
-      ? baseConservation * 0.45
+      ? candidate.metadata.isUnbeatable
+        ? baseConservation * 0.45
+        : baseConservation * 0.5
       : baseConservation * 0.85;
 
   let expectedPointDelta = 0;
@@ -62,6 +65,12 @@ export function scoreTrumpLead(
     // Guaranteed winner: keeps tempo, banks own points safely
     tempoValue = calculateTempoValue(perception) + 18;
     expectedPointDelta += candidate.metadata.points * 0.6 * urgency;
+    // Unbeatable trump pairs/tractors safely drain enemy trumps without losing the lead
+    if (candidate.metadata.totalPairs > 0 && trumpPullEV > 0) {
+      const pullBonus = trumpPullEV * 0.35;
+      expectedPointDelta += pullBonus;
+      reasoning.push(`Unbeatable trump pull bonus (+${pullBonus.toFixed(1)})`);
+    }
     reasoning.push(
       `Unbeatable trump lead (tempo +${tempoValue.toFixed(1)}, bank pts +${expectedPointDelta.toFixed(1)})`,
     );
@@ -73,11 +82,13 @@ export function scoreTrumpLead(
         `Beatable trump point risk (${expectedPointDelta.toFixed(1)})`,
       );
     }
-    // Pull EV: pairs/tractors get full pulling credit (keep initiative / drain enemy pairs),
-    // whereas beatable single trumps surrender the lead and get only modest credit.
+    // Pull EV: beatable trump singles and pairs can both surrender the lead to higher trumps,
+    // so only unbeatable trump pairs get full draining/initiative credit.
     const pullBase =
       candidate.metadata.totalPairs > 0
-        ? trumpPullEV
+        ? trumpPullEV > 0
+          ? trumpPullEV * 0.6
+          : trumpPullEV
         : trumpPullEV > 0
           ? trumpPullEV * 0.4
           : trumpPullEV;
@@ -87,18 +98,21 @@ export function scoreTrumpLead(
     }
   }
 
-  // Pair / tractor draining power: forces enemy trump pairs and flushes trump points
+  // Pair / tractor draining power: only unbeatable pairs guarantee keeping the lead while draining
   if (candidate.metadata.totalPairs > 0) {
     const pairDrainBonus =
       candidate.metadata.totalPairs *
       (context.opponents.isTrumpVoid ? 2 : 16) *
-      (candidate.metadata.isUnbeatable ? 1.25 : 0.85);
+      (candidate.metadata.isUnbeatable ? 1.25 : 0.5);
     tempoValue += pairDrainBonus;
     reasoning.push(
       `${candidate.metadata.totalPairs} trump pair(s) drain (+${pairDrainBonus.toFixed(1)})`,
     );
 
-    if (context.leadTrumpPairsPlayed + context.playerTrumpPairs >= 3) {
+    if (
+      candidate.metadata.isUnbeatable &&
+      context.leadTrumpPairsPlayed + context.playerTrumpPairs >= 3
+    ) {
       const momentumBonus = 8 * candidate.metadata.totalPairs;
       tempoValue += momentumBonus;
       reasoning.push(`Multi-pair trump control (+${momentumBonus.toFixed(1)})`);

@@ -9,6 +9,7 @@ import {
   Card,
   ComboType,
   GamePhase,
+  JokerType,
   PlayerId,
   Rank,
   Suit,
@@ -333,5 +334,212 @@ describe("EV-based leading scoring and candidate detection", () => {
         c.cards[0].rank === Rank.Ace,
     );
     expect(clubAcePair?.metadata.isUnbeatable).toBe(true);
+  });
+
+  it("ranks guaranteed non-trump Aces well above beatable trump pairs, and unbeatable trump pairs above beatable ones", () => {
+    const state = initializeGame();
+    state.gamePhase = GamePhase.Playing;
+    state.trumpInfo = { trumpRank: Rank.Two, trumpSuit: Suit.Spades };
+    state.currentPlayerIndex = 0;
+    state.roundStartingPlayerIndex = 0;
+    state.players[0].hand = [
+      Card.createCard(Suit.Spades, Rank.Ace, 0),
+      Card.createCard(Suit.Spades, Rank.Ace, 1),
+      Card.createCard(Suit.Spades, Rank.Three, 0),
+      Card.createCard(Suit.Spades, Rank.Three, 1),
+      Card.createCard(Suit.Spades, Rank.Six, 0),
+      Card.createCard(Suit.Spades, Rank.Six, 1),
+      Card.createCard(Suit.Spades, Rank.Eight, 0),
+      Card.createCard(Suit.Spades, Rank.Nine, 0),
+      Card.createCard(Suit.Spades, Rank.Jack, 0),
+      Card.createCard(Suit.Spades, Rank.Queen, 0),
+      Card.createCard(Suit.Hearts, Rank.Ace, 0),
+    ];
+    state.tricks = [
+      createCompletedTrick(
+        PlayerId.Bot1,
+        [Card.createCard(Suit.Hearts, Rank.Five, 0)],
+        [
+          {
+            playerId: PlayerId.Bot2,
+            cards: [Card.createCard(Suit.Hearts, Rank.Five, 1)],
+          },
+          {
+            playerId: PlayerId.Bot3,
+            cards: [Card.createCard(Suit.Hearts, Rank.Ten, 0)],
+          },
+          {
+            playerId: PlayerId.Human,
+            cards: [Card.createCard(Suit.Hearts, Rank.Ten, 1)],
+          },
+        ],
+        PlayerId.Human,
+      ),
+      createCompletedTrick(
+        PlayerId.Bot1,
+        [Card.createCard(Suit.Hearts, Rank.King, 0)],
+        [
+          {
+            playerId: PlayerId.Bot2,
+            cards: [Card.createCard(Suit.Hearts, Rank.King, 1)],
+          },
+          {
+            playerId: PlayerId.Bot3,
+            cards: [Card.createCard(Suit.Hearts, Rank.Four, 0)],
+          },
+          {
+            playerId: PlayerId.Human,
+            cards: [Card.createCard(Suit.Hearts, Rank.Three, 0)],
+          },
+        ],
+        PlayerId.Bot1,
+      ),
+    ];
+
+    const ctx = createGameContext(state, PlayerId.Human);
+    const leadCtx = collectLeadingContext(state, PlayerId.Human, ctx);
+    const candidates = detectCandidateLeads(
+      state.players[0].hand,
+      state,
+      PlayerId.Human,
+      state.trumpInfo,
+      ctx.perception,
+    );
+    const heartAce = candidates.find(
+      (c) =>
+        !c.metadata.isTrump &&
+        c.type === ComboType.Single &&
+        c.metadata.suit === Suit.Hearts &&
+        c.cards[0].rank === Rank.Ace,
+    );
+    const lowTrumpPair = candidates.find(
+      (c) =>
+        c.metadata.isTrump &&
+        c.type === ComboType.Pair &&
+        c.cards[0].rank === Rank.Three,
+    );
+    expect(heartAce?.metadata.isUnbeatable).toBe(true);
+    expect(lowTrumpPair?.metadata.isUnbeatable).toBe(false);
+    if (!heartAce || !lowTrumpPair) return;
+
+    const heartAceScore = scoreNonTrumpLead(heartAce, state.trumpInfo, leadCtx);
+    const lowTrumpPairScore = scoreTrumpLead(
+      lowTrumpPair,
+      state.trumpInfo,
+      leadCtx,
+    );
+    expect(heartAceScore.score).toBeGreaterThan(lowTrumpPairScore.score + 20);
+
+    // Once jokers and all trump-rank 2s are played, the spade Ace pair becomes unbeatable
+    // and must outscore the beatable low spade 3 pair.
+    const topTrumpState = initializeGame();
+    topTrumpState.gamePhase = GamePhase.Playing;
+    topTrumpState.trumpInfo = { trumpRank: Rank.Two, trumpSuit: Suit.Spades };
+    topTrumpState.players[0].hand = [...state.players[0].hand];
+    topTrumpState.tricks = [
+      createCompletedTrick(
+        PlayerId.Human,
+        [
+          Card.createJoker(JokerType.Big, 0),
+          Card.createJoker(JokerType.Big, 1),
+        ],
+        [
+          {
+            playerId: PlayerId.Bot1,
+            cards: [
+              Card.createJoker(JokerType.Small, 0),
+              Card.createJoker(JokerType.Small, 1),
+            ],
+          },
+          {
+            playerId: PlayerId.Bot2,
+            cards: [
+              Card.createCard(Suit.Spades, Rank.Two, 0),
+              Card.createCard(Suit.Spades, Rank.Two, 1),
+            ],
+          },
+          {
+            playerId: PlayerId.Bot3,
+            cards: [
+              Card.createCard(Suit.Hearts, Rank.Two, 0),
+              Card.createCard(Suit.Hearts, Rank.Two, 1),
+            ],
+          },
+        ],
+        PlayerId.Human,
+      ),
+      createCompletedTrick(
+        PlayerId.Human,
+        [
+          Card.createCard(Suit.Clubs, Rank.Two, 0),
+          Card.createCard(Suit.Clubs, Rank.Two, 1),
+        ],
+        [
+          {
+            playerId: PlayerId.Bot1,
+            cards: [
+              Card.createCard(Suit.Diamonds, Rank.Two, 0),
+              Card.createCard(Suit.Diamonds, Rank.Two, 1),
+            ],
+          },
+          {
+            playerId: PlayerId.Bot2,
+            cards: [
+              Card.createCard(Suit.Spades, Rank.Four, 0),
+              Card.createCard(Suit.Spades, Rank.Seven, 0),
+            ],
+          },
+          {
+            playerId: PlayerId.Bot3,
+            cards: [
+              Card.createCard(Suit.Spades, Rank.Ten, 0),
+              Card.createCard(Suit.Spades, Rank.Five, 0),
+            ],
+          },
+        ],
+        PlayerId.Human,
+      ),
+    ];
+
+    const topCtx = createGameContext(topTrumpState, PlayerId.Human);
+    const topLeadCtx = collectLeadingContext(
+      topTrumpState,
+      PlayerId.Human,
+      topCtx,
+    );
+    const topCandidates = detectCandidateLeads(
+      topTrumpState.players[0].hand,
+      topTrumpState,
+      PlayerId.Human,
+      topTrumpState.trumpInfo,
+      topCtx.perception,
+    );
+    const aceTrumpPair = topCandidates.find(
+      (c) =>
+        c.metadata.isTrump &&
+        c.type === ComboType.Pair &&
+        c.cards[0].rank === Rank.Ace,
+    );
+    const threeTrumpPair = topCandidates.find(
+      (c) =>
+        c.metadata.isTrump &&
+        c.type === ComboType.Pair &&
+        c.cards[0].rank === Rank.Three,
+    );
+    expect(aceTrumpPair?.metadata.isUnbeatable).toBe(true);
+    expect(threeTrumpPair?.metadata.isUnbeatable).toBe(false);
+    if (!aceTrumpPair || !threeTrumpPair) return;
+
+    const acePairScore = scoreTrumpLead(
+      aceTrumpPair,
+      topTrumpState.trumpInfo,
+      topLeadCtx,
+    );
+    const threePairScore = scoreTrumpLead(
+      threeTrumpPair,
+      topTrumpState.trumpInfo,
+      topLeadCtx,
+    );
+    expect(acePairScore.score).toBeGreaterThan(threePairScore.score);
   });
 });
