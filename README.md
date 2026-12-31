@@ -2,9 +2,9 @@
 
 This is the superseding repository of [ejfn/tractor-game](https://github.com/ejfn/tractor-game).
 
-Browser implementation of the Chinese card game **Tractor**, also called **Shengji**, **升级**, and **八十分**. This is a static web app hosted on GitHub Pages:
+Browser implementation of the Chinese card game **Tractor**, also called **Shengji**, **升级**, and **八十分**. This is a static web app hosted on Cloudflare Workers:
 
-**https://ejfn.github.io/shengji/**
+**https://shengji.absee.workers.dev/**
 
 It runs on phones, tablets, and desktop browsers, including iPhone/iPad Safari via **Add to Home Screen**.
 
@@ -33,7 +33,7 @@ npm run build
 
 ## Play
 
-Open the Pages URL, or serve `dist/` after `npm run build`. Use **New Game** or **Load Game** on the start page. During a game, tap the algorithm pill in the top-right corner for AI settings. Refresh or reopen the app to return to the start page. Games save automatically.
+Open https://shengji.absee.workers.dev/, or serve `dist/` after `npm run build`. Use **New Game** or **Load Game** on the start page. During a game, tap the algorithm pill in the top-right corner for AI settings. Refresh or reopen the app to return to the start page. Games save automatically.
 
 ## Documentation
 

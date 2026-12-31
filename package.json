@@ -2,7 +2,7 @@
   "name": "shengji",
   "private": true,
   "version": "1.0.0",
-  "description": "Web implementation of Tractor (Shengji/升级), hosted on GitHub Pages",
+  "description": "Web implementation of Tractor (Shengji/升级), hosted on Cloudflare Workers",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173",
