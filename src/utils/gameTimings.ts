@@ -23,6 +23,3 @@ export const DEALING_SPEED = 250; // Speed of card dealing animation during prog
 export const CARD_SELECTION_DELAY = 250; // Delay before processing human card selection
 export const ROUND_COMPLETE_BUFFER = 500; // Additional buffer after trick result before round complete modal
 export const STATE_UPDATE_SYNC_DELAY = 250; // Short delay to ensure state updates happen together
-
-// Animation loop timings
-export const THINKING_DOTS_INTERVAL = 300; // Interval for thinking dots animation loop

@@ -60,11 +60,11 @@ export function renderGameScreen(view: AppViewState): string {
     ${renderStatus(gameState, view)}
     <section class="table">
       ${renderTrickResult(view, gameState)}
-      ${renderSeat(gameState, PlayerId.Bot2, "top", view, llmEnabled)}
+      ${renderSeat(gameState, PlayerId.Bot2, "top")}
       <div class="middle-row">
-        ${renderSeat(gameState, PlayerId.Bot3, "left", view, llmEnabled)}
+        ${renderSeat(gameState, PlayerId.Bot3, "left")}
         ${renderPlayArea(gameState, view)}
-        ${renderSeat(gameState, PlayerId.Bot1, "right", view, llmEnabled)}
+        ${renderSeat(gameState, PlayerId.Bot1, "right")}
       </div>
       ${renderHuman(gameState, human, view, canInteract, isValidPlay)}
     </section>
@@ -156,18 +156,12 @@ function renderSeat(
   gameState: GameState,
   playerId: PlayerId,
   position: "top" | "left" | "right",
-  view: AppViewState,
-  llmEnabled: boolean,
 ): string {
   const player = gameState.players.find((p) => p.id === playerId);
   if (!player) return "";
   const team = gameState.teams.find((item) => item.id === player.team);
   if (!team) return "";
   const index = gameState.players.findIndex((p) => p.id === playerId);
-  const thinking =
-    view.waitingForAI &&
-    view.waitingPlayerId === playerId &&
-    !view.showTrickResult;
   const count = Math.min(10, player.hand.length);
   const backs = Array.from({ length: count }, (_, stackIndex) =>
     renderCardBack(true, stackIndex),
@@ -177,7 +171,6 @@ function renderSeat(
       gameState.currentPlayerIndex === index ? "active" : ""
     }">
       ${gameState.roundStartingPlayerIndex === index ? "👑 " : ""}${getPlayerDisplayName(tNs("common"), player)}
-      ${thinking ? `<span class="thinking ${llmEnabled ? "llm" : ""}" aria-hidden="true"><i></i><i></i><i></i></span>` : ""}
     </div>
     <div class="bot-hand ${position}">${backs}</div>
   </div>`;
