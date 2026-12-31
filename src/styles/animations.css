@@ -4,18 +4,9 @@
 .trick-result {
   animation: pop-in 180ms ease;
 }
-.thinking i {
-  animation: thinking-dot 900ms ease-in-out infinite;
-}
-.thinking i:nth-child(2) { animation-delay: 150ms; }
-.thinking i:nth-child(3) { animation-delay: 300ms; }
 @keyframes pop-in {
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
-}
-@keyframes thinking-dot {
-  0%, 100% { opacity: 0.35; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(-1px); }
 }
 .played.just-played .played-card {
   animation: card-play-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -50,7 +41,7 @@
   .btn, .player-label, .trick-result, .dealing-panel {
     transition: none;
   }
-  .trick-result, .thinking i, .played.just-played .played-card {
+  .trick-result, .played.just-played .played-card {
     animation: none;
   }
 }

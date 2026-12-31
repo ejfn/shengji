@@ -240,4 +240,21 @@ describe("UI rendering helpers", () => {
       expect(html).toContain(expected);
     }
   });
+
+  it("highlights the active bot pill without rendering a thinking dots indicator", () => {
+    const state = initializeGame();
+    const bot1Index = state.players.findIndex((p) => p.id === PlayerId.Bot1);
+    state.currentPlayerIndex = bot1Index;
+
+    const html = renderGameScreen(
+      createBaseView({
+        gameState: state,
+        waitingForAI: true,
+        waitingPlayerId: PlayerId.Bot1,
+      }),
+    );
+    expect(html).toContain("player-label");
+    expect(html).toContain("active");
+    expect(html).not.toContain('class="thinking');
+  });
 });

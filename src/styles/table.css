@@ -239,32 +239,6 @@
   border-color: #ffebee;
 }
 .player-label.active { outline: 2px solid #ffe082; }
-.thinking {
-  position: absolute;
-  top: -7px;
-  right: -11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px 6px;
-  border-radius: 999px;
-  background: #ffc107;
-  border: 1px solid #ffd54f;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.28);
-  z-index: 24;
-  pointer-events: none;
-}
-.thinking i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #fff;
-  display: block;
-}
-.thinking.llm {
-  background: #7b1fa2;
-  border-color: #ab47bc;
-}
 
 .bot-hand { position: relative; }
 .bot-hand.top {
@@ -971,8 +945,6 @@
     margin-left: calc((var(--played-card-w) - var(--played-step, 16px)) * -1);
   }
   .seat.bottom .player-label { margin-bottom: 2px; }
-  .thinking { top: -6px; right: -8px; padding: 2px 5px; gap: 2px; }
-  .thinking i { width: 4px; height: 4px; }
   .human-hand { height: 82px; padding: 16px 8px 2px; }
   .human-hand .card.selected { transform: translateY(-10px); }
   .human-hand .joker-word { font-size: 0.62rem; top: 2px; left: 2px; }
