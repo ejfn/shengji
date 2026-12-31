@@ -120,9 +120,15 @@ export function searchLeadingMove(
     return result ? result.bestMove : null;
   }
 
-  // Mid-game PIMC only at genuinely ambiguous top-2 EV spreads
-  const evGap = scoredCandidates[0].score - scoredCandidates[1].score;
-  if (evGap > config.ambiguityGapThreshold) {
+  // Mid-game PIMC only compares deduplicated candidates within ambiguityGapThreshold of #1
+  const topScore = priorScores.get(getMoveSignature(uniqueMoves[0])) ?? 0;
+  const ambiguousMoves = uniqueMoves.filter((move) => {
+    const score = priorScores.get(getMoveSignature(move));
+    return (
+      score !== undefined && topScore - score <= config.ambiguityGapThreshold
+    );
+  });
+  if (ambiguousMoves.length <= 1) {
     return null;
   }
 
@@ -130,7 +136,7 @@ export function searchLeadingMove(
     gameState,
     playerId,
     perception,
-    uniqueMoves.slice(0, config.pimcMaxCandidates),
+    ambiguousMoves.slice(0, config.pimcMaxCandidates),
     config,
     seed,
     priorScores,

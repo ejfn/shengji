@@ -323,21 +323,21 @@ export function evaluateSimLeaf(
     for (const card of hand) {
       if (isTrump(card, state.trumpInfo)) {
         const val = getCardValue(card, state.trumpInfo);
-        if (val >= 1000) handValue += 14;
-        else if (val >= 999) handValue += 11;
-        else if (val >= 170) handValue += 8;
-        else handValue += 4;
+        if (val >= 1000) handValue += 12;
+        else if (val >= 999) handValue += 9;
+        else if (val >= 170) handValue += 6;
+        else handValue += 2;
       } else if (card.rank === "A") {
-        handValue += 3.5;
+        handValue += 1.5;
       }
     }
-    const pairBonus = findPairsInCardList(hand).length * 4;
+    const pairBonus = findPairsInCardList(hand).length * 2;
     score += sign * (handValue + pairBonus);
   }
 
   // Tempo / lead initiative
   const leadSign = state.teams[state.turnIndex] === observerTeamId ? 1 : -1;
-  score += leadSign * 6;
+  score += leadSign * 9;
 
   return score;
 }

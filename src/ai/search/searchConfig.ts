@@ -37,7 +37,7 @@ export const DEFAULT_SEARCH_CONFIG: SearchConfig = {
   pimcHorizonTricks: 2,
   pimcMaxCandidates: 3,
   timeBudgetMs: 45,
-  ambiguityGapThreshold: 18,
+  ambiguityGapThreshold: 12,
   minWorldsRequired: 4,
 };
 

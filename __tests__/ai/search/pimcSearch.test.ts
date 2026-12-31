@@ -170,6 +170,35 @@ describe("PIMC Search & Unified Async Entry", () => {
     expect(pick).toBeNull();
   });
 
+  test("searchLeadingMove excludes candidates outside ambiguityGapThreshold of #1", () => {
+    const state = createMidGameConservedState();
+    const context = createGameContext(state, PlayerId.Bot1);
+    const hand = state.players[1].hand;
+    // Only #1 is clearly ahead of #2 by more than the threshold; #2 and #3 are ignored.
+    setSearchConfig({
+      enabled: true,
+      ambiguityGapThreshold: 12,
+      timeBudgetMs: 200,
+    });
+
+    const singlePick = searchLeadingMove(state, PlayerId.Bot1, context, [
+      { cards: [hand[0]], score: 48 },
+      { cards: [hand[1]], score: 30 },
+      { cards: [hand[2]], score: 29 },
+    ]);
+    expect(singlePick).toBeNull();
+
+    // When #1 and #2 are within threshold, #3 with a large gap must still be excluded.
+    const filteredPick = searchLeadingMove(state, PlayerId.Bot1, context, [
+      { cards: [hand[0]], score: 48 },
+      { cards: [hand[1]], score: 46 },
+      { cards: [hand[2]], score: 12 },
+    ]);
+    if (filteredPick) {
+      expect(filteredPick.map((c) => c.id)).not.toEqual([hand[2].id]);
+    }
+  });
+
   test("getAIMoveAsync guards empty hand safely", async () => {
     const state = createGameState({
       trumpInfo: TRUMP,
