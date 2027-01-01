@@ -10,7 +10,10 @@ import {
   kittySwapScenario,
   SelectionKind,
 } from "./fixtures/tableScenarios";
-import { ALL_PHONES, DESKTOP, ViewportKind } from "./fixtures/viewports";
+import {
+  ALL_VIEWPORTS,
+  ViewportKind,
+} from "./fixtures/viewports";
 import {
   boxOf,
   contains,
@@ -33,7 +36,7 @@ afterEach(() => {
   unmountTable();
 });
 
-describe.each([...ALL_PHONES, DESKTOP])("hand and actions on $name ($width×$height)", (viewport) => {
+describe.each(ALL_VIEWPORTS)("hand and actions on $name ($width×$height)", (viewport) => {
   it("renders an enabled play button with a label that fits on one line", async () => {
     await setViewport(viewport);
     const table = await mountTable(humanLeadScenario(SelectionKind.ValidSingle));
@@ -96,7 +99,10 @@ describe.each([...ALL_PHONES, DESKTOP])("hand and actions on $name ($width×$hei
       expect(Math.abs(boxOf(card).width - HAND_CARD_WIDTH)).toBeLessThanOrEqual(PX_TOLERANCE);
     }
     expect(getComputedStyle(hand).overflowX).toBe("auto");
-    if (viewport.kind !== ViewportKind.Desktop) {
+    if (
+      viewport.kind === ViewportKind.Portrait ||
+      viewport.kind === ViewportKind.ShortPortrait
+    ) {
       expect(hand.scrollWidth).toBeGreaterThan(hand.clientWidth);
     }
     // Selected kitty cards lift but stay inside the hand strip.
