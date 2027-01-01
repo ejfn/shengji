@@ -1033,6 +1033,16 @@
     --played-card-h: min(calc(var(--card-h) * 0.86), max(62px, calc(100cqh - 116px)));
     --played-card-w: calc(var(--played-card-h) * var(--card-ratio));
   }
+}
+
+@media (orientation: landscape) and (height > 540px) and (min-width: 768px) {
+  .played.left.long,
+  .played.right.long {
+    transform: translateY(-50%);
+  }
+}
+
+@media (orientation: landscape) and (height > 540px) and (max-width: 767px) {
   .played.left.long,
   .played.right.long {
     transform: none;
@@ -1048,6 +1058,71 @@
     bottom: auto;
     transform: translateX(-50%);
   }
+}
+
+@media (orientation: landscape) and (height > 540px) and (max-height: 820px) {
+  .game-shell {
+    background:
+      linear-gradient(var(--header), var(--header)) top / 100% calc(var(--safe-top) + 46px) no-repeat,
+      var(--bg);
+  }
+  .top-bar {
+    min-height: calc(46px + var(--safe-top));
+    padding: calc(0.3rem + var(--safe-top)) 0.7rem 0.3rem;
+  }
+  .status-bar { margin: 4px 10px 0; }
+  .status-row { min-height: 30px; padding: 2px 10px 4px; }
+  .team-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+  }
+  .team-head { margin-bottom: 0; gap: 6px; }
+  .team-stats { margin-bottom: 0; gap: 8px; }
+  .points-bar { display: none; }
+  .table { margin: 4px 10px 6px; padding: 6px 8px 6px; }
+  .seat.top { margin-top: 2px; min-height: 0; }
+  .seat.top .player-label,
+  .seat.left .player-label,
+  .seat.right .player-label { margin-bottom: 6px; }
+  .bot-hand.top { margin-bottom: 2px; }
+  .middle-row { min-height: 0; }
+  .seat.bottom { padding-top: 2px; padding-bottom: 2px; }
+  .seat.bottom .player-label { margin-bottom: 4px; }
+  .human-hand { height: 130px; padding: 22px 2px 6px; }
+  .play-actions { height: 40px; min-height: 40px; padding: 2px 0; }
+}
+
+@media (orientation: landscape) and (height > 540px) and (max-height: 660px) {
+  .game-shell {
+    background:
+      linear-gradient(var(--header), var(--header)) top / 100% calc(var(--safe-top) + 42px) no-repeat,
+      var(--bg);
+  }
+  .top-bar {
+    min-height: calc(42px + var(--safe-top));
+    padding: calc(0.25rem + var(--safe-top)) 0.7rem 0.25rem;
+  }
+  .status-bar { margin: 2px 10px 0; }
+  .status-row { min-height: 26px; padding: 0 10px 2px; }
+  .phase-pill, .trump-chip strong { height: 24px; }
+  .team-card { padding: 3px 8px; }
+  .table { margin: 3px 10px 4px; padding: 4px 8px 4px; }
+  .seat.top { margin-top: 0; }
+  .player-label { height: 24px; font-size: 13px; }
+  .seat.top .player-label,
+  .seat.left .player-label,
+  .seat.right .player-label { margin-bottom: 4px; }
+  .bot-hand .card-back { width: 26px; height: 36px; }
+  .bot-hand.top { width: 100px; height: 36px; margin-bottom: 0; }
+  .bot-hand.top .card-back { left: calc(var(--stack) * 7px); }
+  .bot-hand.left, .bot-hand.right { height: 88px; }
+  .bot-hand.left .card-back { bottom: calc((var(--stack) - 1) * 6px); }
+  .bot-hand.right .card-back { top: calc((var(--stack) - 1) * 6px); }
+  .seat.bottom .player-label { margin-bottom: 2px; }
+  .human-hand { height: 122px; padding: 18px 2px 4px; }
 }
 
 @media (max-height: 780px) and (orientation: portrait) {
