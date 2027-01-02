@@ -14,6 +14,15 @@
     <meta name="description" content="Play Tractor (Shengji / 升级) in the browser." />
     <title>八十分 · 升级</title>
     <link rel="manifest" href="./manifest.json" />
+    <script>
+      if (/^(?:preview|[0-9a-f]{8})-/.test(location.hostname)) {
+        const manifestLink = document.querySelector('link[rel="manifest"]');
+        if (manifestLink) manifestLink.setAttribute("href", "./manifest-preview.json");
+        const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (appleTitle) appleTitle.setAttribute("content", "八十分 · 升级 (Preview)");
+        document.title = "八十分 · 升级 (Preview)";
+      }
+    </script>
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />

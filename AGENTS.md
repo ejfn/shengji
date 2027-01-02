@@ -35,7 +35,7 @@ npm run preview
 npm run test:simulation
 ```
 
-The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, unit tests, Playwright browser UI tests across Chromium, Firefox, and WebKit, and build) on every pull request. The Deploy workflow (`.github/workflows/deploy.yml`) builds and deploys `dist/` to Cloudflare Workers on pushes to `main` (and manual dispatch).
+The PR workflow (`.github/workflows/pr.yml`) runs `verify` (typecheck, unit tests, Playwright browser UI tests across Chromium, Firefox, and WebKit, and build) on every pull request. The Deploy workflow (`.github/workflows/deploy.yml`) builds `dist/` and uploads it to the Cloudflare Workers `preview` alias (`https://preview-shengji.absee.workers.dev`) on pushes to `main` (and manual dispatch) for promotion/rollback in the Cloudflare Dashboard.
 
 ## Code Style
 
