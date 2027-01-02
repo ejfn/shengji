@@ -15,9 +15,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: cloudflare
-      url: ${{ steps.deploy.outputs.deployment-url }}
+      url: https://preview-shengji.absee.workers.dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,8 +27,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - id: deploy
+      - name: Prepare deploy message
+        id: meta
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          SUBJECT="$(git log -1 --pretty=%s | tr -d "\"'\`\$\\\\" | cut -c1-72)"
+          echo "message=main ($SHORT_SHA): $SUBJECT" >> "$GITHUB_OUTPUT"
+      - name: Upload preview version to Cloudflare Workers
+        id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: versions upload --preview-alias preview --message "${{ steps.meta.outputs.message }}"
